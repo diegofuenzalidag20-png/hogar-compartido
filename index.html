@@ -23,7 +23,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <!-- Firebase Cloud Sync Engine (REST Directo ultra-rápido sin dependencias pesadas) -->
-  <link rel="stylesheet" href="css/app.css?v=90">
+  <link rel="stylesheet" href="css/app.css?v=91">
   <script>
     // Carga estable (v83): sin restaurar el desplazamiento al recargar (dejaba la página 22-34 px más abajo, con la cabecera cortada)
     // y el contenido espera a que la app lo dibuje; a los 3 s se muestra pase lo que pase.
@@ -1162,11 +1162,7 @@
       <div class="banner-highlight">
         <div class="banner-text">
           <h3>🏦 Cofres de cada uno</h3>
-          <p>Estructura idéntica y simétrica: modifica los montos asignados a cada cofre y visualiza en tiempo real el saldo o colchón resultante.</p>
-        </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <span class="badge badge-blue">🔵 Cofres Diego</span>
-          <span class="badge badge-purple">🟣 Cofres Soledad</span>
+          <p>Toca un cofre para ver o cambiar sus montos.</p>
         </div>
       </div>
 
@@ -1184,15 +1180,15 @@
               <span class="pill-partner pill-diego" id="cuentasDiegoSalaryDisplay">$1.214.038 / mes</span>
             </div>
 
-          <div class="card-desc">Asigna cuánto dinero destinar a cada una de tus cuentas y metas:</div>
+          
 
             <div style="display:flex; flex-direction:column; gap:0.75rem;">
               <!-- Cuenta Fan (Auto-calculada) -->
-              <div style="background:linear-gradient(135deg, rgba(59,130,246,0.1), var(--bg-surface-elevated)); padding:0.85rem; border-radius:10px; border:1px solid rgba(59,130,246,0.4); box-shadow:0 4px 16px rgba(59,130,246,0.08);">
+              <details class="cofre-edit" style="background:linear-gradient(135deg, rgba(59,130,246,0.1), var(--bg-surface-elevated)); padding:0.85rem; border-radius:10px; border:1px solid rgba(59,130,246,0.4); box-shadow:0 4px 16px rgba(59,130,246,0.08);">
+                <summary><span class="cofre-edit-titulo"><span class="nombre-cuenta-diego">Cuenta Fan</span></span><span class="cofre-edit-monto"><small>asignado</small> <b data-fuente="inputCofreFan"></b></span></summary>
+                <div class="cofre-edit-sub">Cuenta Principal & Fijos</div>
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <div>
-                    <strong style="color:var(--text-main); font-size:0.9rem;">1. <span class="nombre-cuenta-diego">Cuenta Fan</span> (Cuenta Principal & Fijos)</strong>
-                    <span class="badge badge-blue" style="font-size:0.68rem; margin-left:0.35rem; padding:0.15rem 0.45rem;">⚡ Auto-calculado</span>
                   </div>
                   <input type="number" inputmode="numeric" id="inputCofreFan" value="760786" readonly step="1" min="0" title="Calculado automáticamente: Sueldo Diego - (Tenpo + Mach + Mercado Pago + pago de la tarjeta BCI)" style="font-size:0.95rem; font-weight:800; color:var(--monto-diego); background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.4); border-radius:6px; padding:0.25rem 0.5rem; width:135px; text-align:right; cursor:default;">
                 </div>
@@ -1207,13 +1203,15 @@
                   <input type="checkbox" id="chkBciPrincipal" onchange="cambiarBciPrincipal(this.checked)" style="width:1.05rem; height:1.05rem; accent-color:#3B82F6;">
                   Mi sueldo ya cae en la cuenta corriente BCI (junta BCI con la Cuenta Fan)
                 </label>
-              </div>
+              </details>
 
               <!-- Tenpo Diego -->
-              <div style="background:var(--bg-surface-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-color);">
+              <details class="cofre-edit" style="background:var(--bg-surface-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-color);">
+                <summary><span class="cofre-edit-titulo">Tenpo Prepago</span><span class="cofre-edit-monto"><small>disponible</small> <b data-fuente="displayTotalFondosTenpoDiego"></b></span></summary>
+                <div class="cofre-edit-sub">Operaciones Huasco</div>
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
                   <div>
-                    <strong style="color:var(--text-main); font-size:0.9rem;">2. Tenpo Prepago (Operaciones Huasco)</strong>
+                    
                     <div style="font-size:0.72rem; color:var(--text-muted); margin-top:0.15rem;">Pasajes Bus, Uber, Metro Valparaíso y Snacks</div>
                   </div>
                   <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.3rem;">
@@ -1231,13 +1229,15 @@
                   <span style="font-size:0.72rem; color:var(--text-muted);">💰 <strong>Total Fondos Disponibles:</strong></span>
                   <strong id="displayTotalFondosTenpoDiego" style="font-size:0.95rem; color:var(--monto-aviso); font-family:monospace;">$300.000</strong>
                 </div>
-              </div>
+              </details>
 
               <!-- Mach Diego -->
-              <div style="background:var(--bg-surface-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-color);">
+              <details class="cofre-edit" style="background:var(--bg-surface-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-color);">
+                <summary><span class="cofre-edit-titulo">Mach Prepago</span><span class="cofre-edit-monto"><small>hoy</small> <b data-fuente="displayTotalFondosMachDiego"></b></span></summary>
+                <div class="cofre-edit-sub">Bolsillo Semanal</div>
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
                   <div>
-                    <strong style="color:var(--text-main); font-size:0.9rem;">3. Mach Prepago (Bolsillo Semanal)</strong>
+                    
                     <div style="font-size:0.72rem; color:var(--text-muted); margin-top:0.15rem;">Se transfiere cada lunes desde <span class="nombre-cuenta-diego">Cuenta Fan</span>, si hay fondos</div>
                   </div>
                   <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.3rem;">
@@ -1260,13 +1260,15 @@
                   <input type="number" inputmode="numeric" id="inputMachSaldoReal" min="0" step="1" placeholder="Saldo real hoy en Mach" aria-label="Saldo real hoy en Mach">
                   <button type="button" class="btn-secondary" onclick="ajustarSaldoMach()">Ajustar</button>
                 </div>
-              </div>
+              </details>
 
               <!-- Mercado Pago Diego -->
-              <div style="background:var(--bg-surface-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-color);">
+              <details class="cofre-edit" style="background:var(--bg-surface-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-color);">
+                <summary><span class="cofre-edit-titulo">Mercado Pago</span><span class="cofre-edit-monto"><small>ahorro</small> <b data-fuente="displayTotalAcumuladoMPDiego"></b></span></summary>
+                <div class="cofre-edit-sub">Ahorro Blindado</div>
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
                   <div>
-                    <strong style="color:var(--text-main); font-size:0.9rem;">4. Mercado Pago (Ahorro Blindado)</strong>
+                    
                     <div style="font-size:0.72rem; color:var(--text-muted); margin-top:0.15rem;">Fondo de Emergencia con interés diario compuesto</div>
                   </div>
                   <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.3rem;">
@@ -1284,13 +1286,15 @@
                   <span style="font-size:0.72rem; color:var(--text-muted);">💰 <strong>Total Ahorro Acumulado:</strong></span>
                   <strong id="displayTotalAcumuladoMPDiego" style="font-size:0.95rem; color:var(--monto-ok); font-family:monospace;">$130.000</strong>
                 </div>
-              </div>
+              </details>
 
               <!-- Tarjeta de Crédito BCI (Control de Crédito & Cupo) -->
-              <div style="background:linear-gradient(135deg, rgba(244,63,94,0.08), var(--bg-surface-elevated)); padding:0.85rem; border-radius:10px; border:1px solid rgba(244,63,94,0.35); box-shadow:0 4px 16px rgba(244,63,94,0.06);">
+              <details class="cofre-edit" style="background:linear-gradient(135deg, rgba(244,63,94,0.08), var(--bg-surface-elevated)); padding:0.85rem; border-radius:10px; border:1px solid rgba(244,63,94,0.35); box-shadow:0 4px 16px rgba(244,63,94,0.06);">
+                <summary><span class="cofre-edit-titulo">💳 Tarjeta de Crédito BCI</span><span class="cofre-edit-monto"><small>cupo libre</small> <b data-fuente="displayTcBciCupoDisponible"></b></span></summary>
+                <div class="cofre-edit-sub">Mastercard</div>
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.5rem;">
                   <div style="display:flex; align-items:center; gap:0.4rem;">
-                    <strong style="color:var(--text-main); font-size:0.92rem;">💳 Tarjeta de Crédito BCI (Mastercard)</strong>
+                    
                     <span class="badge badge-rose" style="font-size:0.68rem; padding:0.15rem 0.45rem;">Crédito</span>
                   </div>
                 </div>
@@ -1329,7 +1333,7 @@
                 <div style="font-size:0.71rem; color:var(--text-muted); margin-top:0.4rem;">
                   • <em>Las compras con la tarjeta ya cuentan como gasto; el pago solo mueve plata de tu cuenta a la tarjeta.</em>
                 </div>
-              </div>
+              </details>
             </div>
           </div>
 
@@ -1357,15 +1361,15 @@
               <span class="pill-partner pill-soledad" id="cuentasSoleSalaryDisplay">$875.000 / mes</span>
             </div>
 
-          <div class="card-desc">Asigna cuánto dinero destinar a tus cuentas operativas y tus 3 cofres propios:</div>
+          
 
             <div style="display:flex; flex-direction:column; gap:0.75rem;">
               <!-- Chequera BancoEstado (Auto-calculada) -->
-              <div style="background:linear-gradient(135deg, rgba(168,85,247,0.1), var(--bg-surface-elevated)); padding:0.85rem; border-radius:10px; border:1px solid rgba(168,85,247,0.4); box-shadow:0 4px 16px rgba(168,85,247,0.08);">
+              <details class="cofre-edit" style="background:linear-gradient(135deg, rgba(168,85,247,0.1), var(--bg-surface-elevated)); padding:0.85rem; border-radius:10px; border:1px solid rgba(168,85,247,0.4); box-shadow:0 4px 16px rgba(168,85,247,0.08);">
+                <summary><span class="cofre-edit-titulo">Chequera Electrónica</span><span class="cofre-edit-monto"><small>asignado</small> <b data-fuente="inputCofreSoleChequera"></b></span></summary>
+                <div class="cofre-edit-sub">Cuenta Principal Hogar</div>
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <div>
-                    <strong style="color:var(--text-main); font-size:0.9rem;">1. Chequera Electrónica (Cuenta Principal Hogar)</strong>
-                    <span class="badge badge-purple" style="font-size:0.68rem; margin-left:0.35rem; padding:0.15rem 0.45rem;">⚡ Auto-calculado</span>
                   </div>
                   <input type="number" inputmode="numeric" id="inputCofreSoleChequera" value="425000" readonly step="1" min="0" title="Calculado automáticamente: Sueldo Soledad - (Tenpo + Mercado Pago + Ahorro)" style="font-size:0.95rem; font-weight:800; color:var(--monto-sole); background:rgba(168,85,247,0.12); border:1px solid rgba(168,85,247,0.4); border-radius:6px; padding:0.25rem 0.5rem; width:135px; text-align:right; cursor:default;">
                 </div>
@@ -1376,13 +1380,15 @@
                   <label for="inputRemanenteChequeraSole" style="font-size:0.68rem; color:#FCD34D; font-weight:600;">Remanente mes pasado:</label>
                   <input type="number" inputmode="numeric" id="inputRemanenteChequeraSole" value="0" step="1000" min="0" oninput="updateSoleMargenDisplay()" placeholder="$0" style="font-size:0.85rem; font-weight:700; color:var(--text-main); background:rgba(148,163,184,0.1); border:1px dashed rgba(148,163,184,0.4); border-radius:6px; padding:0.2rem 0.45rem; width:115px; text-align:right;" title="Saldo que quedó en la cuenta el último día del mes anterior (se llena solo al cerrar el mes)">
                 </div>
-              </div>
+              </details>
 
               <!-- Tarjeta Smart Visa (Control de Crédito & Cupo) -->
-              <div style="background:linear-gradient(135deg, rgba(244,63,94,0.08), var(--bg-surface-elevated)); padding:0.85rem; border-radius:10px; border:1px solid rgba(244,63,94,0.35); box-shadow:0 4px 16px rgba(244,63,94,0.06);">
+              <details class="cofre-edit" style="background:linear-gradient(135deg, rgba(244,63,94,0.08), var(--bg-surface-elevated)); padding:0.85rem; border-radius:10px; border:1px solid rgba(244,63,94,0.35); box-shadow:0 4px 16px rgba(244,63,94,0.06);">
+                <summary><span class="cofre-edit-titulo">💳 Tarjeta Smart Visa</span><span class="cofre-edit-monto"><small>cupo libre</small> <b data-fuente="displaySmartVisaCupoDisponible"></b></span></summary>
+                <div class="cofre-edit-sub">BancoEstado</div>
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.5rem;">
                   <div style="display:flex; align-items:center; gap:0.4rem;">
-                    <strong style="color:var(--text-main); font-size:0.92rem;">💳 Tarjeta Smart Visa (BancoEstado)</strong>
+                    
                     <span class="badge badge-rose" style="font-size:0.68rem; padding:0.15rem 0.45rem;">Crédito en Cuotas</span>
                   </div>
                 </div>
@@ -1426,13 +1432,15 @@
                   • <em>Las compras con Smart Visa se registran en la Caja Rápida seleccionando <strong>"Tarjeta Smart Visa"</strong> como medio de pago.</em><br>
                   • <em>Registra como gasto solo la cuota de la deuda antigua. Lo que pagues de compras nuevas va en «Pago de compras nuevas».</em>
                 </div>
-              </div>
+              </details>
 
               <!-- Tenpo Soledad -->
-              <div style="background:var(--bg-surface-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-color);">
+              <details class="cofre-edit" style="background:var(--bg-surface-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-color);">
+                <summary><span class="cofre-edit-titulo">Tenpo Prepago Soledad</span><span class="cofre-edit-monto"><small>disponible</small> <b data-fuente="displayTotalFondosTenpoSole"></b></span></summary>
+                <div class="cofre-edit-sub">Bolsillo Personal</div>
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
                   <div>
-                    <strong style="color:var(--text-main); font-size:0.9rem;">3. Tenpo Prepago Soledad (Bolsillo Personal)</strong>
+                    
                     <div style="font-size:0.72rem; color:var(--text-muted); margin-top:0.15rem;">Bolsillo y gastos personales propios de Soledad</div>
                   </div>
                   <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.3rem;">
@@ -1450,13 +1458,15 @@
                   <span style="font-size:0.72rem; color:var(--text-muted);">💰 <strong>Total Fondos Disponibles:</strong></span>
                   <strong id="displayTotalFondosTenpoSole" style="font-size:0.95rem; color:#A855F7; font-family:monospace;">$150.000</strong>
                 </div>
-              </div>
+              </details>
 
               <!-- Mercado Pago Soledad -->
-              <div style="background:var(--bg-surface-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-color);">
+              <details class="cofre-edit" style="background:var(--bg-surface-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-color);">
+                <summary><span class="cofre-edit-titulo">Mercado Pago Soledad</span><span class="cofre-edit-monto"><small>ahorro</small> <b data-fuente="displayTotalAcumuladoMPSole"></b></span></summary>
+                <div class="cofre-edit-sub">Ahorro Diario</div>
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
                   <div>
-                    <strong style="color:var(--text-main); font-size:0.9rem;">4. Mercado Pago Soledad (Ahorro Diario)</strong>
+                    
                     <div style="font-size:0.72rem; color:var(--text-muted); margin-top:0.15rem;">Cuenta remunerada con interés diario para ahorro a corto plazo</div>
                   </div>
                   <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.3rem;">
@@ -1474,13 +1484,15 @@
                   <span style="font-size:0.72rem; color:var(--text-muted);">💰 <strong>Total Ahorro Acumulado:</strong></span>
                   <strong id="displayTotalAcumuladoMPSole" style="font-size:0.95rem; color:var(--monto-ok); font-family:monospace;">$150.000</strong>
                 </div>
-              </div>
+              </details>
 
               <!-- Cuenta de Ahorro BancoEstado Soledad -->
-              <div style="background:var(--bg-surface-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-color);">
+              <details class="cofre-edit" style="background:var(--bg-surface-elevated); padding:0.85rem; border-radius:8px; border:1px solid var(--border-color);">
+                <summary><span class="cofre-edit-titulo">Cuenta de Ahorro BancoEstado</span><span class="cofre-edit-monto"><small>reserva</small> <b data-fuente="displayTotalAcumuladoBancoSole"></b></span></summary>
+                <div class="cofre-edit-sub">Reserva</div>
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
                   <div>
-                    <strong style="color:var(--text-main); font-size:0.9rem;">5. Cuenta de Ahorro BancoEstado (Reserva)</strong>
+                    
                     <div style="font-size:0.72rem; color:var(--text-muted); margin-top:0.15rem;">Fondo de reserva protegido a mediano y largo plazo en UF/tasa anual</div>
                   </div>
                   <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.3rem;">
@@ -1498,7 +1510,7 @@
                   <span style="font-size:0.72rem; color:var(--text-muted);">💰 <strong>Total Reserva Acumulada:</strong></span>
                   <strong id="displayTotalAcumuladoBancoSole" style="font-size:0.95rem; color:#38BDF8; font-family:monospace;">$150.000</strong>
                 </div>
-              </div>
+              </details>
             </div>
           </div>
 
@@ -1639,22 +1651,22 @@
     Hogar Compartido · Diego & Soledad
   </footer>
 
-  <script defer src="js/01-base.js?v=90"></script>
-  <script defer src="js/02-presupuesto.js?v=90"></script>
-  <script defer src="js/03-perfil-cofres.js?v=90"></script>
-  <script defer src="js/04-graficos-inicio.js?v=90"></script>
-  <script defer src="js/05-registro.js?v=90"></script>
-  <script defer src="js/06-checklist.js?v=90"></script>
-  <script defer src="js/07-pwa-enlace.js?v=90"></script>
-  <script defer src="js/08-nube.js?v=90"></script>
-  <script defer src="js/09-gastos.js?v=90"></script>
-  <script defer src="js/10-sueldos.js?v=90"></script>
-  <script defer src="js/11-historial-cierre.js?v=90"></script>
-  <script defer src="js/12-desplegables.js?v=90"></script>
-  <script defer src="js/13-categorias.js?v=90"></script>
-  <script defer src="js/14-tarjetas.js?v=90"></script>
-  <script defer src="js/15-analisis-mes.js?v=90"></script>
-  <script defer src="js/16-traspasos.js?v=90"></script>
+  <script defer src="js/01-base.js?v=91"></script>
+  <script defer src="js/02-presupuesto.js?v=91"></script>
+  <script defer src="js/03-perfil-cofres.js?v=91"></script>
+  <script defer src="js/04-graficos-inicio.js?v=91"></script>
+  <script defer src="js/05-registro.js?v=91"></script>
+  <script defer src="js/06-checklist.js?v=91"></script>
+  <script defer src="js/07-pwa-enlace.js?v=91"></script>
+  <script defer src="js/08-nube.js?v=91"></script>
+  <script defer src="js/09-gastos.js?v=91"></script>
+  <script defer src="js/10-sueldos.js?v=91"></script>
+  <script defer src="js/11-historial-cierre.js?v=91"></script>
+  <script defer src="js/12-desplegables.js?v=91"></script>
+  <script defer src="js/13-categorias.js?v=91"></script>
+  <script defer src="js/14-tarjetas.js?v=91"></script>
+  <script defer src="js/15-analisis-mes.js?v=91"></script>
+  <script defer src="js/16-traspasos.js?v=91"></script>
   <!-- Modal para Agregar Nuevo Ítem -->
   <div id="modalAddItem" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(4px); z-index:2000; align-items:center; justify-content:center; padding:1rem;">
     <div role="dialog" aria-modal="true" aria-labelledby="tituloAddItem" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); max-width:520px; width:100%; padding:1.5rem; box-shadow:var(--shadow-card);">

@@ -225,6 +225,14 @@
       updateSmartVisaDisplay();
     }
 
+    // Cofres compactos: cada fila muestra el monto principal de su cofre (copiado del campo o del total de adentro)
+    function actualizarResumenCofres() {
+      document.querySelectorAll('.cofre-edit-monto b[data-fuente]').forEach(b => {
+        const el = document.getElementById(b.dataset.fuente);
+        if (el) b.textContent = el.tagName === 'INPUT' ? formatCLP(Number(el.value) || 0) : el.textContent;
+      });
+    }
+
     function updateDiegoColchonDisplay() {
       const salary = userProfile.diegoSalary || PERFIL_INICIAL.diegoSalary;
       const tenpo = parseInt(document.getElementById('inputCofreTenpo')?.value, 10) || 0;
@@ -295,6 +303,7 @@
       localStorage.setItem('finanzas_user_profile', JSON.stringify(userProfile));
 
       programarRender('graficosSueldo');
+      actualizarResumenCofres();
     }
 
     // CÁLCULO AUTOMÁTICO EN TIEMPO REAL: REMANENTE CHEQUERA & SALDO LIBRE SOLEDAD
@@ -362,6 +371,7 @@
       localStorage.setItem('finanzas_user_profile', JSON.stringify(userProfile));
 
       programarRender('graficosSueldo');
+      actualizarResumenCofres();
     }
 
     // CÁLCULO Y CONTROL EN TIEMPO REAL: TARJETA SMART VISA (BANCOESTADO)
@@ -403,6 +413,7 @@
 
       localStorage.setItem('finanzas_user_profile', JSON.stringify(userProfile));
       updateTcBciDisplay(); // la tarjeta BCI de Diego se refresca en los mismos lugares que la Smart Visa
+      actualizarResumenCofres();
     }
 
     // CÁLCULO Y CONTROL EN TIEMPO REAL: TARJETA DE CRÉDITO BCI (DIEGO)
@@ -427,6 +438,7 @@
       if (elCupoDisp) elCupoDisp.textContent = formatCLP(cupoDisponible);
 
       localStorage.setItem('finanzas_user_profile', JSON.stringify(userProfile));
+      actualizarResumenCofres();
     }
 
     // Modificación de sueldo en vivo al teclear en las casillas de tab-cuentas

@@ -2151,3 +2151,28 @@ html.cargando main { opacity: 0; }
 @media (max-width: 768px) {
   [data-theme="light"] .bottom-nav-item.active { color: #047857; }
 }
+
+/* Cofres compactos (v91): cada cofre es una fila con su monto; al tocarla se abren sus campos */
+.cofre-edit { padding: 0 !important; }
+.cofre-edit > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  padding: 0.8rem 0.9rem; cursor: pointer; list-style: none; min-height: 2.75rem;
+}
+.cofre-edit > summary::-webkit-details-marker { display: none; }
+.cofre-edit > summary::after { content: '›'; font-size: 1.2rem; color: var(--text-muted); transition: transform 0.2s; flex-shrink: 0; }
+.cofre-edit[open] > summary::after { transform: rotate(90deg); }
+.cofre-edit > summary:focus-visible { outline: 2px solid var(--accent-diego, #3B82F6); outline-offset: -2px; border-radius: 8px; }
+.cofre-edit-titulo { font-weight: 700; font-size: 0.92rem; color: var(--text-main); }
+.cofre-edit-monto { text-align: right; white-space: nowrap; margin-left: auto; }
+.cofre-edit-monto small { font-size: 0.68rem; color: var(--text-muted); font-weight: 500; }
+.cofre-edit-monto b { font-family: monospace; font-size: 0.95rem; color: var(--text-main); }
+.cofre-edit[open] > summary { border-bottom: 1px solid var(--border-color); }
+.cofre-edit > :not(summary) { margin-left: 0.9rem !important; margin-right: 0.9rem !important; }
+.cofre-edit > :last-child { margin-bottom: 0.9rem !important; }
+.cofre-edit-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 0.6rem; }
+/* El monto auto-calculado ya se ve en la fila */
+.cofre-edit input[readonly] { display: none; }
+/* Campos en una fila: etiqueta a la izquierda, monto a la derecha */
+.cofre-edit div[style*="align-items:center; gap:0.35rem"] { width: 100%; justify-content: space-between; }
+.cofre-edit div[style*="align-items:center; gap:0.35rem"] > input[type="number"] { width: 9.5rem !important; flex: 0 0 9.5rem; padding: 0.45rem 0.7rem !important; }
+.cofre-edit div[style*="flex-direction:column; align-items:flex-end"] { width: 100%; align-items: stretch !important; }

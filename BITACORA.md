@@ -193,6 +193,11 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-01] — Cofres compactos en la pestaña Cuentas (v91)
+* **Motivo:** la pestaña Cuentas se había vuelto larga y cargada para llenar los cofres en el celular.
+* **Cambio:** cada cofre es un `<details class="cofre-edit">`: la fila muestra el nombre corto y su monto principal (asignado, disponible, ahorro o cupo libre, copiado por `actualizarResumenCofres()` desde el campo o total de adentro); al tocarla se abren los mismos campos de siempre, con la etiqueta a la izquierda y el monto a la derecha. Se quitaron el párrafo del encabezado, las insignias "Auto-calculado" y los textos "Asigna cuánto dinero…"; el monto auto-calculado (readonly) se ve en la fila. No cambian ids, cálculos ni funciones.
+* **Pruebas:** `go(p, 'tab-cuentas')` abre los cofres antes de escribir; los selectores de alineación usan `.cofre-edit`.
+
 ### [2026-12-01] — El saldo de la Chequera de Soledad también pasa al mes siguiente (v90)
 * **Arreglo:** igual que la Cuenta Fan en v89: el cierre guarda `chequeraSole = max(0, getCuentaPrincipalDisponible('Soledad'))` y la Chequera tiene su casilla editable "Remanente mes pasado" (`inputRemanenteChequeraSole`). El cierre de noviembre la dejó en 0: se corrige a mano.
 * **Archivos:** `js/11-historial-cierre.js`, `js/03-perfil-cofres.js`, `index.html`, `dashboard_pareja.html`, prueba de cierre con traspasos en `qa-local/qa.cjs`.
