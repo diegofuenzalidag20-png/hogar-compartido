@@ -1,4 +1,4 @@
-const CACHE_NAME = 'finanzas-pareja-v89';
+const CACHE_NAME = 'finanzas-pareja-v90';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

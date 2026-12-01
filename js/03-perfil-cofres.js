@@ -167,6 +167,8 @@
       if (elSoleBanco) elSoleBanco.value = userProfile.cofresSoledad?.bancoReserva ?? PERFIL_INICIAL.cofresSoledad.bancoReserva;
 
       // 5b. Inputs de Remanentes Soledad
+      const inRemCheq = document.getElementById('inputRemanenteChequeraSole');
+      if (inRemCheq) inRemCheq.value = userProfile.remanentes?.chequeraSole ?? 0;
       const inRemTenpoS = document.getElementById('inputRemanenteTenpoSole');
       if (inRemTenpoS) inRemTenpoS.value = userProfile.remanentes?.tenpoSoledad ?? 0;
 
@@ -304,6 +306,7 @@
       const banco = parseInt(document.getElementById('inputCofreSoleBanco')?.value, 10) || 0;
       const remTenpo = parseInt(document.getElementById('inputRemanenteTenpoSole')?.value, 10) || 0;
       const remMP = parseInt(document.getElementById('inputRemanenteMPSole')?.value, 10) || 0;
+      const remCheq = readMoney('inputRemanenteChequeraSole', userProfile.remanentes?.chequeraSole ?? 0);
       const remBanco = parseInt(document.getElementById('inputRemanenteBancoSole')?.value, 10) || 0;
       const pagoCompras = readMoney('inputSmartVisaPagoCompras', userProfile.smartVisaConfig?.pagoCompras ?? 0);
 
@@ -327,6 +330,7 @@
 
       userProfile.remanentes = userProfile.remanentes || {};
       userProfile.remanentes.tenpoSoledad = remTenpo;
+      userProfile.remanentes.chequeraSole = remCheq;
       userProfile.remanentes.mpSoledad = remMP;
       userProfile.remanentes.bancoSole = remBanco;
 
@@ -343,7 +347,7 @@
 
       const elDesc = document.getElementById('soleChequeraFormulaDesc');
       if (elDesc) {
-        elDesc.innerHTML = `🔁 <strong>Transferido a cofres secundarios:</strong> -${formatCLP(totalTransferencias)} (Tenpo: ${formatCLP(tenpo)}, MP: ${formatCLP(mp)}, Reserva: ${formatCLP(banco)}, Smart Visa: ${formatCLP(smartReserva)}${pagoCompras > 0 ? `, Pago compras Smart: ${formatCLP(pagoCompras)}` : ''})<br>💰 <strong>Saldo disponible restante en Chequera:</strong> <strong style="color:var(--monto-sole);">${formatCLP(remanenteChequera)}</strong>${overAssignWarning(totalTransferencias, salary)}`;
+        elDesc.innerHTML = `🔁 <strong>Transferido a cofres secundarios:</strong> -${formatCLP(totalTransferencias)} (Tenpo: ${formatCLP(tenpo)}, MP: ${formatCLP(mp)}, Reserva: ${formatCLP(banco)}, Smart Visa: ${formatCLP(smartReserva)}${pagoCompras > 0 ? `, Pago compras Smart: ${formatCLP(pagoCompras)}` : ''})<br>💰 <strong>Saldo disponible restante en Chequera:</strong> <strong style="color:var(--monto-sole);">${formatCLP(remanenteChequera)}</strong>${remCheq > 0 ? ` + ${formatCLP(remCheq)} que quedó del mes pasado` : ''}${overAssignWarning(totalTransferencias, salary)}`;
       }
 
       const remanenteLibre = getCuentaPrincipalDisponible('Soledad');
@@ -501,6 +505,7 @@
 
       const remanenteTenpo = parseInt(document.getElementById('inputRemanenteTenpoSole')?.value, 10) || 0;
       const remanenteMPSole = parseInt(document.getElementById('inputRemanenteMPSole')?.value, 10) || 0;
+      const remanenteChequera = readMoney('inputRemanenteChequeraSole', userProfile.remanentes?.chequeraSole ?? 0);
       const remanenteBancoSole = parseInt(document.getElementById('inputRemanenteBancoSole')?.value, 10) || 0;
       const cupoSmart = readMoney('inputSmartVisaCupo', userProfile.smartVisaConfig?.cupoTotal ?? PERFIL_INICIAL.smartVisaConfig.cupoTotal);
       const deudaSmart = parseInt(document.getElementById('inputSmartVisaDeudaPrevia')?.value, 10) || 0;
@@ -514,6 +519,7 @@
       };
       userProfile.remanentes = userProfile.remanentes || {};
       userProfile.remanentes.tenpoSoledad = remanenteTenpo;
+      userProfile.remanentes.chequeraSole = remanenteChequera;
       userProfile.remanentes.mpSoledad = remanenteMPSole;
       userProfile.remanentes.bancoSole = remanenteBancoSole;
       userProfile.smartVisaConfig = {

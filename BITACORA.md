@@ -193,9 +193,13 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-01] — El saldo de la Chequera de Soledad también pasa al mes siguiente (v90)
+* **Arreglo:** igual que la Cuenta Fan en v89: el cierre guarda `chequeraSole = max(0, getCuentaPrincipalDisponible('Soledad'))` y la Chequera tiene su casilla editable "Remanente mes pasado" (`inputRemanenteChequeraSole`). El cierre de noviembre la dejó en 0: se corrige a mano.
+* **Archivos:** `js/11-historial-cierre.js`, `js/03-perfil-cofres.js`, `index.html`, `dashboard_pareja.html`, prueba de cierre con traspasos en `qa-local/qa.cjs`.
+
 ### [2026-12-01] — El saldo de la Cuenta Fan pasa al mes siguiente (v89)
 * **Problema:** el cierre dejaba `remanentes.fanDiego` en 0, así que diciembre solo contaba el sueldo nuevo y la app quedaba bajo el saldo real del banco por lo que sobró en noviembre.
-* **Arreglo:** el cierre guarda `fanDiego = max(0, getCuentaPrincipalDisponible('Diego'))`. Nueva casilla editable "Remanente mes pasado" en la Cuenta Fan (Cuentas → Cofres de Diego) para corregirlo a mano (el cierre de noviembre ya ocurrió con 0). La Chequera de Soledad sigue partiendo en 0.
+* **Arreglo:** el cierre guarda `fanDiego = max(0, getCuentaPrincipalDisponible('Diego'))`. Nueva casilla editable "Remanente mes pasado" en la Cuenta Fan (Cuentas → Cofres de Diego) para corregirlo a mano (el cierre de noviembre ya ocurrió con 0). La Chequera de Soledad se igualó en v90.
 * **Archivos:** `js/11-historial-cierre.js`, `js/03-perfil-cofres.js`, `index.html`, `dashboard_pareja.html`, pruebas de cierre en `qa-local/qa.cjs`.
 
 ### [2026-12-01] — Cuenta Fan y cuenta corriente BCI separadas mientras el sueldo no caiga en BCI (v88)

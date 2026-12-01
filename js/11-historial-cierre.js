@@ -1216,6 +1216,7 @@ tr.innerHTML = `
         const saldoRemanenteMachDiego = Math.max(0, getMachSemanal().disponible);
         // Lo que queda en la cuenta principal de Diego el último día sigue en el banco: pasa como remanente (antes partía en 0 y la app quedaba bajo el saldo real)
         const saldoRemanenteFanDiego = Math.max(0, getCuentaPrincipalDisponible('Diego'));
+        const saldoRemanenteChequeraSole = Math.max(0, getCuentaPrincipalDisponible('Soledad'));
         // Cuenta corriente BCI con saldo propio: lo que queda pasa al mes siguiente (si ya es la principal, va con la Cuenta Fan y parte en 0)
         const saldoRemanenteBciDiego = bciEsPrincipal() ? 0 : Math.max(0, remanenteBci() + netoTraspasos('bciDiego') - (spentByAcc['bciDiego'] || 0));
         const saldoRemanenteTenpoSole = Math.max(0, (userProfile.remanentes?.tenpoSoledad || 0) + (userProfile.cofresSoledad?.tenpoBolsillo ?? 0) + netoTraspasos('tenpoSoledad') - (spentByAcc['tenpoSoledad'] || 0));
@@ -1240,7 +1241,7 @@ tr.innerHTML = `
           bciDiego: saldoRemanenteBciDiego,
           tenpoSoledad: saldoRemanenteTenpoSole,
           fanDiego: saldoRemanenteFanDiego,
-          chequeraSole: 0
+          chequeraSole: saldoRemanenteChequeraSole
         };
 
         // El pago de compras nuevas de la Smart Visa vale solo para el mes que se cierra: el siguiente parte en $0
