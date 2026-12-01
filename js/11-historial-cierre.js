@@ -1214,6 +1214,8 @@ tr.innerHTML = `
         const saldoRemanenteBancoSole = Math.max(0, (userProfile.remanentes?.bancoSole || 0) + (userProfile.cofresSoledad?.bancoReserva ?? 0) + netoTraspasos('reservaSole') - (spentByAcc['reservaSole'] || 0));
         const saldoRemanenteTenpoDiego = Math.max(0, (userProfile.remanentes?.tenpoDiego || 0) + (userProfile.cofresDiego?.tenpoHuasco ?? 0) + netoTraspasos('tenpoDiego') - (spentByAcc['tenpoDiego'] || 0));
         const saldoRemanenteMachDiego = Math.max(0, getMachSemanal().disponible);
+        // Lo que queda en la cuenta principal de Diego el último día sigue en el banco: pasa como remanente (antes partía en 0 y la app quedaba bajo el saldo real)
+        const saldoRemanenteFanDiego = Math.max(0, getCuentaPrincipalDisponible('Diego'));
         // Cuenta corriente BCI con saldo propio: lo que queda pasa al mes siguiente (si ya es la principal, va con la Cuenta Fan y parte en 0)
         const saldoRemanenteBciDiego = bciEsPrincipal() ? 0 : Math.max(0, remanenteBci() + netoTraspasos('bciDiego') - (spentByAcc['bciDiego'] || 0));
         const saldoRemanenteTenpoSole = Math.max(0, (userProfile.remanentes?.tenpoSoledad || 0) + (userProfile.cofresSoledad?.tenpoBolsillo ?? 0) + netoTraspasos('tenpoSoledad') - (spentByAcc['tenpoSoledad'] || 0));
@@ -1237,7 +1239,7 @@ tr.innerHTML = `
           machDiego: saldoRemanenteMachDiego,
           bciDiego: saldoRemanenteBciDiego,
           tenpoSoledad: saldoRemanenteTenpoSole,
-          fanDiego: 0,
+          fanDiego: saldoRemanenteFanDiego,
           chequeraSole: 0
         };
 

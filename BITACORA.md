@@ -193,6 +193,11 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-01] — El saldo de la Cuenta Fan pasa al mes siguiente (v89)
+* **Problema:** el cierre dejaba `remanentes.fanDiego` en 0, así que diciembre solo contaba el sueldo nuevo y la app quedaba bajo el saldo real del banco por lo que sobró en noviembre.
+* **Arreglo:** el cierre guarda `fanDiego = max(0, getCuentaPrincipalDisponible('Diego'))`. Nueva casilla editable "Remanente mes pasado" en la Cuenta Fan (Cuentas → Cofres de Diego) para corregirlo a mano (el cierre de noviembre ya ocurrió con 0). La Chequera de Soledad sigue partiendo en 0.
+* **Archivos:** `js/11-historial-cierre.js`, `js/03-perfil-cofres.js`, `index.html`, `dashboard_pareja.html`, pruebas de cierre en `qa-local/qa.cjs`.
+
 ### [2026-12-01] — Cuenta Fan y cuenta corriente BCI separadas mientras el sueldo no caiga en BCI (v88)
 * **Problema:** al cerrar noviembre, `bciEsPrincipal()` (fecha fija: desde diciembre 2026) juntó la Cuenta Fan con BCI y ocultó el cofre BCI, pero el cambio de cuenta del sueldo se atrasó por un trámite. Además el cierre no guardaba el saldo que quedaba en BCI.
 * **Arreglo:** `bciEsPrincipal()` lee `userProfile.bciPrincipal` (casilla "Mi sueldo ya cae en la cuenta corriente BCI" en Cuentas → Cofres de Diego, `cambiarBciPrincipal`). El cierre guarda `remanentes.bciDiego`; si falta (cierre de noviembre hecho con v87), `remanenteBci()` lo calcula del mes anterior cerrado en el historial (traspasos a BCI − gastos con BCI).

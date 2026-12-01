@@ -23,7 +23,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <!-- Firebase Cloud Sync Engine (REST Directo ultra-rápido sin dependencias pesadas) -->
-  <link rel="stylesheet" href="css/app.css?v=88">
+  <link rel="stylesheet" href="css/app.css?v=89">
   <script>
     // Carga estable (v83): sin restaurar el desplazamiento al recargar (dejaba la página 22-34 px más abajo, con la cabecera cortada)
     // y el contenido espera a que la app lo dibuje; a los 3 s se muestra pase lo que pase.
@@ -1199,6 +1199,10 @@
                 <div style="font-size:0.75rem; color:#93C5FD; margin-top:0.35rem; font-weight:600;" id="diegoFanFormulaDesc">
                   💡 Remanente en <span class="nombre-cuenta-diego">Cuenta Fan</span>: <strong style="color:var(--monto-diego);">$760.786</strong> <span style="font-size:0.7rem; color:var(--text-muted); font-weight:normal;">(Sueldo Diego − transferencias a cofres)</span>
                 </div>
+                <div style="display:flex; align-items:center; gap:0.35rem; margin-top:0.45rem;">
+                  <label for="inputRemanenteFanDiego" style="font-size:0.68rem; color:#FCD34D; font-weight:600;">Remanente mes pasado:</label>
+                  <input type="number" inputmode="numeric" id="inputRemanenteFanDiego" value="0" step="1000" min="0" oninput="updateDiegoColchonDisplay()" placeholder="$0" style="font-size:0.85rem; font-weight:700; color:var(--text-main); background:rgba(148,163,184,0.1); border:1px dashed rgba(148,163,184,0.4); border-radius:6px; padding:0.2rem 0.45rem; width:115px; text-align:right;" title="Saldo que quedó en la cuenta el último día del mes anterior (se llena solo al cerrar el mes)">
+                </div>
                 <label style="display:flex; align-items:center; gap:0.45rem; margin-top:0.5rem; font-size:0.75rem; color:var(--text-muted); cursor:pointer;">
                   <input type="checkbox" id="chkBciPrincipal" onchange="cambiarBciPrincipal(this.checked)" style="width:1.05rem; height:1.05rem; accent-color:#3B82F6;">
                   Mi sueldo ya cae en la cuenta corriente BCI (junta BCI con la Cuenta Fan)
@@ -1631,22 +1635,22 @@
     Hogar Compartido · Diego & Soledad
   </footer>
 
-  <script defer src="js/01-base.js?v=88"></script>
-  <script defer src="js/02-presupuesto.js?v=88"></script>
-  <script defer src="js/03-perfil-cofres.js?v=88"></script>
-  <script defer src="js/04-graficos-inicio.js?v=88"></script>
-  <script defer src="js/05-registro.js?v=88"></script>
-  <script defer src="js/06-checklist.js?v=88"></script>
-  <script defer src="js/07-pwa-enlace.js?v=88"></script>
-  <script defer src="js/08-nube.js?v=88"></script>
-  <script defer src="js/09-gastos.js?v=88"></script>
-  <script defer src="js/10-sueldos.js?v=88"></script>
-  <script defer src="js/11-historial-cierre.js?v=88"></script>
-  <script defer src="js/12-desplegables.js?v=88"></script>
-  <script defer src="js/13-categorias.js?v=88"></script>
-  <script defer src="js/14-tarjetas.js?v=88"></script>
-  <script defer src="js/15-analisis-mes.js?v=88"></script>
-  <script defer src="js/16-traspasos.js?v=88"></script>
+  <script defer src="js/01-base.js?v=89"></script>
+  <script defer src="js/02-presupuesto.js?v=89"></script>
+  <script defer src="js/03-perfil-cofres.js?v=89"></script>
+  <script defer src="js/04-graficos-inicio.js?v=89"></script>
+  <script defer src="js/05-registro.js?v=89"></script>
+  <script defer src="js/06-checklist.js?v=89"></script>
+  <script defer src="js/07-pwa-enlace.js?v=89"></script>
+  <script defer src="js/08-nube.js?v=89"></script>
+  <script defer src="js/09-gastos.js?v=89"></script>
+  <script defer src="js/10-sueldos.js?v=89"></script>
+  <script defer src="js/11-historial-cierre.js?v=89"></script>
+  <script defer src="js/12-desplegables.js?v=89"></script>
+  <script defer src="js/13-categorias.js?v=89"></script>
+  <script defer src="js/14-tarjetas.js?v=89"></script>
+  <script defer src="js/15-analisis-mes.js?v=89"></script>
+  <script defer src="js/16-traspasos.js?v=89"></script>
   <!-- Modal para Agregar Nuevo Ítem -->
   <div id="modalAddItem" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(4px); z-index:2000; align-items:center; justify-content:center; padding:1rem;">
     <div role="dialog" aria-modal="true" aria-labelledby="tituloAddItem" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); max-width:520px; width:100%; padding:1.5rem; box-shadow:var(--shadow-card);">

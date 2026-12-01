@@ -134,6 +134,8 @@
       if (elMP) elMP.value = userProfile.cofresDiego?.mpAhorro ?? PERFIL_INICIAL.cofresDiego.mpAhorro;
 
       // 4b. Inputs de Remanentes Diego
+      const inRemFan = document.getElementById('inputRemanenteFanDiego');
+      if (inRemFan) inRemFan.value = userProfile.remanentes?.fanDiego ?? 0;
       const inRemTenpoD = document.getElementById('inputRemanenteTenpoDiego');
       if (inRemTenpoD) inRemTenpoD.value = userProfile.remanentes?.tenpoDiego ?? 0;
 
@@ -233,6 +235,7 @@
       const remTenpo = parseInt(document.getElementById('inputRemanenteTenpoDiego')?.value, 10) || 0;
       const remMach = parseInt(document.getElementById('inputRemanenteMachDiego')?.value, 10) || 0;
       const remMP = parseInt(document.getElementById('inputRemanenteMPDiego')?.value, 10) || 0;
+      const remFan = readMoney('inputRemanenteFanDiego', userProfile.remanentes?.fanDiego ?? 0);
 
       const totalTransferencias = tenpo + mach + mp;
       // Remanente en Cuenta Fan = Sueldo - Transferencias a Tenpo, Mach y MP - pago de la tarjeta BCI (no es un gasto: se aparta de la cuenta principal)
@@ -253,6 +256,7 @@
       userProfile.remanentes.tenpoDiego = remTenpo;
       userProfile.remanentes.machDiego = remMach;
       userProfile.remanentes.mpDiego = remMP;
+      userProfile.remanentes.fanDiego = remFan;
 
       // Actualizar displays en tab-cuentas
       // Los traspasos entre cuentas propias (no son gasto) suman o restan a los fondos de cada cofre
@@ -274,7 +278,7 @@
 
       const elDesc = document.getElementById('diegoFanFormulaDesc');
       if (elDesc) {
-        elDesc.innerHTML = `🔁 <strong>Transferido a cofres secundarios:</strong> -${formatCLP(totalTransferencias)} (Tenpo: ${formatCLP(tenpo)}, Mach: ${formatCLP(mach)}, MP: ${formatCLP(mp)})${pagoBci > 0 ? ` · Pago tarjeta BCI: ${formatCLP(pagoBci)}` : ''}<br>💰 <strong>Saldo disponible restante en ${nombreCuenta}:</strong> <strong style="color:var(--monto-diego);">${formatCLP(remanenteFan)}</strong>${overAssignWarning(totalTransferencias + pagoBci, salary)}`;
+        elDesc.innerHTML = `🔁 <strong>Transferido a cofres secundarios:</strong> -${formatCLP(totalTransferencias)} (Tenpo: ${formatCLP(tenpo)}, Mach: ${formatCLP(mach)}, MP: ${formatCLP(mp)})${pagoBci > 0 ? ` · Pago tarjeta BCI: ${formatCLP(pagoBci)}` : ''}<br>💰 <strong>Saldo disponible restante en ${nombreCuenta}:</strong> <strong style="color:var(--monto-diego);">${formatCLP(remanenteFan)}</strong>${remFan > 0 ? ` + ${formatCLP(remFan)} que quedó del mes pasado` : ''}${overAssignWarning(totalTransferencias + pagoBci, salary)}`;
       }
 
       const colchon = getCuentaPrincipalDisponible('Diego');
@@ -461,6 +465,7 @@
       const remanenteTenpo = parseInt(document.getElementById('inputRemanenteTenpoDiego')?.value, 10) || 0;
       const remanenteMach = parseInt(document.getElementById('inputRemanenteMachDiego')?.value, 10) || 0;
       const remanenteMP = parseInt(document.getElementById('inputRemanenteMPDiego')?.value, 10) || 0;
+      const remanenteFan = readMoney('inputRemanenteFanDiego', userProfile.remanentes?.fanDiego ?? 0);
 
       userProfile.cofresDiego = { fanFijos: fan, tenpoHuasco: tenpo, machBolsillo: mach, mpAhorro: mp };
       userProfile.tcBciConfig = {
@@ -472,6 +477,7 @@
       userProfile.remanentes.tenpoDiego = remanenteTenpo;
       userProfile.remanentes.machDiego = remanenteMach;
       userProfile.remanentes.mpDiego = remanenteMP;
+      userProfile.remanentes.fanDiego = remanenteFan;
 
       // Sincronizar en la tabla de boletas
 
