@@ -179,6 +179,47 @@
       return `${year}-${month}-${day}`;
     }
 
+    // Atajos del registro ordenados por uso: primero los que más se usaron el mes pasado (cerrado en el historial; si no hay, el mes en curso).
+    // Cada gasto cuenta para el atajo con más palabras en común con su detalle (o el único atajo de su categoría); el empate lo decide cuántas veces se usó la cuenta del atajo
+    const PALABRAS_VACIAS_ATAJO = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'y', 'en', 'por', 'con', 'mes', 'limache', 'huasco', 'hogar', 'promedio', 'compromiso', 'tramos', 'turno', 'red']);
+    function palabrasAtajo(texto) {
+      return textoRegla(texto).split(/[^a-z0-9ñ]+/).filter(p => p.length >= 3 && !PALABRAS_VACIAS_ATAJO.has(p));
+    }
+    function gastosMesPasado() {
+      const anterior = parseSeguro(localStorage.getItem('db_historial_meses'), []).find(m => m && getNextMonthLabel(m.nombre) === currentActiveMonth);
+      return Array.isArray(anterior?.gastosDiarios) && anterior.gastosDiarios.length ? anterior.gastosDiarios : expenses;
+    }
+    function ordenarAtajosRegistro() {
+      const caja = document.querySelector('#quickBillCard .quick-chips-wrapper');
+      if (!caja) return;
+      const atajos = [...caja.querySelectorAll('.chip-btn')].map((el, i) => {
+        if (el.dataset.orden === undefined) el.dataset.orden = i; // orden original, para desempatar siempre igual
+        const args = [...(el.getAttribute('onclick') || '').matchAll(/'([^']*)'/g)].map(m => m[1]); // nombre, quién paga, categoría, cuenta, detalle
+        return { el, otra: !args[0], cat: normalizeExpenseCategory(args[2] || '', ''), cuenta: normalizeAccountKey(args[3] || ''), claves: new Set(palabrasAtajo(`${args[0] || ''} ${args[4] || ''}`)), usos: 0, usosCuenta: 0 };
+      });
+      gastosMesPasado().forEach(g => {
+        const palabras = palabrasAtajo(g.desc);
+        let mejor = null, max = 0;
+        atajos.forEach(a => {
+          if (a.otra) return;
+          const n = palabras.filter(p => a.claves.has(p)).length;
+          if (n > max) { max = n; mejor = a; }
+        });
+        // Sin palabras en común: cuenta para el atajo que es el único de su categoría (p. ej. Supermercado)
+        if (!mejor) {
+          const cat = normalizeExpenseCategory(g.category, g.desc);
+          const mismos = atajos.filter(a => !a.otra && a.cat === cat);
+          if (mismos.length === 1 && cat !== 'Otros') mejor = mismos[0];
+        }
+        if (mejor) mejor.usos++;
+        const k = normalizeAccountKey(g.account);
+        atajos.forEach(a => { if (a.cuenta === k) a.usosCuenta++; });
+      });
+      atajos.sort((x, y) => (x.otra - y.otra) || (y.usos - x.usos) || (y.usosCuenta - x.usosCuenta) || (x.el.dataset.orden - y.el.dataset.orden))
+        .forEach(a => caja.appendChild(a.el));
+      caja.scrollLeft = 0;
+    }
+
     function quickSelectChip(billName, defaultAmount, payer, category, account, detail) {
       if (mobileLayout.matches) openQuickSheet();
       const today = getLocalDateISO();

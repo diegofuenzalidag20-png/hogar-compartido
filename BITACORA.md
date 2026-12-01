@@ -193,6 +193,12 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-01] — Atajos del registro ordenados por uso y con contorno de color; "Cuentas Diego" (v92)
+* **Atajos:** `ordenarAtajosRegistro()` (js/05-registro.js, se llama al abrir la hoja de registro) ordena los atajos por cuántos gastos del mes pasado (mes cerrado en el historial; si no hay, el mes en curso) les corresponden: cada gasto cuenta para el atajo con más palabras en común con su detalle o, si no hay ninguna, para el único atajo de su categoría (salvo "Otros"). Empate: cuántas veces se usó la cuenta del atajo; luego el orden original. "Otra cuenta…" queda al final.
+* **Contorno:** cada atajo tiene su color (`--chip-color` en el HTML, borde de 1,5 px); "Otra cuenta…" lleva borde punteado.
+* **Checklist:** el filtro "Fijos Diego" pasa a "Cuentas Diego", igual que "Cuentas Soledad".
+* **Pruebas:** nueva prueba de orden de atajos. La prueba "diario: avisa y recupera un gasto que desapareció" fallaba desde el 1 de diciembre porque registraba el gasto con la fecha real (diciembre) sobre una semilla con Noviembre 2026 activo: `gastosPerdidos()` solo avisa gastos del mes activo. Ahora usa una fecha de noviembre; la app no tenía el error.
+
 ### [2026-12-01] — Cofres compactos en la pestaña Cuentas (v91)
 * **Motivo:** la pestaña Cuentas se había vuelto larga y cargada para llenar los cofres en el celular.
 * **Cambio:** cada cofre es un `<details class="cofre-edit">`: la fila muestra el nombre corto y su monto principal (asignado, disponible, ahorro o cupo libre, copiado por `actualizarResumenCofres()` desde el campo o total de adentro); al tocarla se abren los mismos campos de siempre, con la etiqueta a la izquierda y el monto a la derecha. Se quitaron el párrafo del encabezado, las insignias "Auto-calculado" y los textos "Asigna cuánto dinero…"; el monto auto-calculado (readonly) se ve en la fila. No cambian ids, cálculos ni funciones.

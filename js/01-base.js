@@ -248,6 +248,7 @@
 
     function openQuickSheet() {
       document.getElementById('appMenu').classList.remove('open');
+      if (typeof ordenarAtajosRegistro === 'function') ordenarAtajosRegistro();
       document.getElementById('quickBillCard').classList.add('open');
       setOverlay(true);
       preguntarYoSoySiFalta();

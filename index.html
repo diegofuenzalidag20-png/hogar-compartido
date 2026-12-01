@@ -23,7 +23,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <!-- Firebase Cloud Sync Engine (REST Directo ultra-rápido sin dependencias pesadas) -->
-  <link rel="stylesheet" href="css/app.css?v=91">
+  <link rel="stylesheet" href="css/app.css?v=92">
   <script>
     // Carga estable (v83): sin restaurar el desplazamiento al recargar (dejaba la página 22-34 px más abajo, con la cabecera cortada)
     // y el contenido espera a que la app lo dibuje; a los 3 s se muestra pase lo que pase.
@@ -175,23 +175,23 @@
             <span style="font-size:0.75rem; color:var(--accent-emerald);">● Relleno Inmediato</span>
           </div>
           <div class="quick-chips-wrapper">
-            <button type="button" class="chip-btn chip-soledad" onclick="quickSelectChip('Luz Chilquinta Limache', 23762, 'Soledad', 'Servicios Hogar', 'Chequera BancoEstado', 'Luz Chilquinta Limache')">💡 Luz</button>
-            <button type="button" class="chip-btn chip-soledad" onclick="quickSelectChip('Agua Esval Limache', 7840, 'Soledad', 'Servicios Hogar', 'Chequera BancoEstado', 'Agua Esval Limache')">💧 Agua</button>
-            <button type="button" class="chip-btn chip-soledad" onclick="quickSelectChip('Gas Balón/Red Limache', 25500, 'Soledad', 'Servicios Hogar', 'Chequera BancoEstado', 'Gas Balón/Red Limache')">🔥 Gas</button>
-            <button type="button" class="chip-btn chip-soledad" onclick="quickSelectChip('Plan Claro Soledad', 9600, 'Soledad', 'Servicios Hogar', 'Chequera BancoEstado', 'Plan Claro Soledad')">📱 Plan Claro Sole</button>
-            <button type="button" class="chip-btn" onclick="quickSelectChip('Planes Entel', 15000, 'Diego', 'Servicios Hogar', 'Cuenta Fan', 'Planes Entel')">📶 Planes Entel</button>
-            <button type="button" class="chip-btn" onclick="quickSelectChip('Internet Hogar', 22000, 'Diego', 'Servicios Hogar', 'Cuenta Fan', 'Internet Hogar Fibra')">🌐 Internet Hogar</button>
-            <button type="button" class="chip-btn" onclick="quickSelectChip('Pagos Servicios Huasco (Luz y Agua)', 20000, 'Diego', 'Operaciones Huasco', 'Tenpo Diego', 'Pagos Servicios Huasco (Luz y Agua)')">💡 Serv. Huasco</button>
-            <button type="button" class="chip-btn chip-soledad" onclick="quickSelectChip('Gasto Común Condominio', 56315, 'Soledad', 'Servicios Hogar', 'Chequera BancoEstado', 'Gasto Común Condominio')">🏢 Gasto Común</button>
-            <button type="button" class="chip-btn chip-soledad" onclick="quickSelectChip('Supermercado Hogar Limache', 120000, 'Soledad', 'Supermercado', 'Chequera BancoEstado', 'Lider Limache - Supermercado')">🛒 Supermercado</button>
-            <button type="button" class="chip-btn chip-soledad" onclick="quickSelectChip('Tarjeta Smart Visa (Compromiso)', 50000, 'Soledad', 'Otros', 'Smart Visa', 'Cuota Tarjeta Smart Visa')">💳 Smart Visa</button>
-            <button type="button" class="chip-btn" onclick="quickSelectChip('Snacks / Comida Turno Huasco', 33500, 'Diego', 'Operaciones Huasco', 'Tenpo Diego', 'Snacks Turno Huasco')">🥪 Snack</button>
-            <button type="button" class="chip-btn" onclick="quickSelectChip('Uber / Traslados', 25000, 'Diego', 'Operaciones Huasco', 'Tenpo Diego', 'Uber')">🚗 Uber</button>
-            <button type="button" class="chip-btn" onclick="quickSelectChip('Comida Michis (Promedio)', 42200, 'Diego', 'Mascotas', 'Cuenta Fan', 'Comida Michis')">🐱 Comida Michis</button>
-            <button type="button" class="chip-btn" onclick="quickSelectChip('Arena Sanitaria Michis', 20000, 'Diego', 'Mascotas', 'Cuenta Fan', 'Arena Sanitaria Michis')">🐱 Arena Michis</button>
-            <button type="button" class="chip-btn" onclick="quickSelectChip('Pasajes Bus Huasco (8 tramos)', 28000, 'Diego', 'Operaciones Huasco', 'Tenpo Diego', 'Pasaje Bus Huasco')">🚌 Pasaje Bus</button>
-            <button type="button" class="chip-btn" onclick="quickSelectChip('Arriendo Habitación Huasco', 95000, 'Diego', 'Vivienda Huasco', 'Cuenta Fan', 'Arriendo Habitación Huasco')">🏠 Arriendo</button>
-            <button type="button" class="chip-btn" onclick="quickSelectChip('', '', 'Diego', 'Otros', 'Cuenta Fan', '')">➕ Otra cuenta...</button>
+            <button type="button" style="--chip-color:#F87171" class="chip-btn chip-soledad" onclick="quickSelectChip('Luz Chilquinta Limache', 23762, 'Soledad', 'Servicios Hogar', 'Chequera BancoEstado', 'Luz Chilquinta Limache')">💡 Luz</button>
+            <button type="button" style="--chip-color:#38BDF8" class="chip-btn chip-soledad" onclick="quickSelectChip('Agua Esval Limache', 7840, 'Soledad', 'Servicios Hogar', 'Chequera BancoEstado', 'Agua Esval Limache')">💧 Agua</button>
+            <button type="button" style="--chip-color:#FB923C" class="chip-btn chip-soledad" onclick="quickSelectChip('Gas Balón/Red Limache', 25500, 'Soledad', 'Servicios Hogar', 'Chequera BancoEstado', 'Gas Balón/Red Limache')">🔥 Gas</button>
+            <button type="button" style="--chip-color:#A78BFA" class="chip-btn chip-soledad" onclick="quickSelectChip('Plan Claro Soledad', 9600, 'Soledad', 'Servicios Hogar', 'Chequera BancoEstado', 'Plan Claro Soledad')">📱 Plan Claro Sole</button>
+            <button type="button" style="--chip-color:#22D3EE" class="chip-btn" onclick="quickSelectChip('Planes Entel', 15000, 'Diego', 'Servicios Hogar', 'Cuenta Fan', 'Planes Entel')">📶 Planes Entel</button>
+            <button type="button" style="--chip-color:#60A5FA" class="chip-btn" onclick="quickSelectChip('Internet Hogar', 22000, 'Diego', 'Servicios Hogar', 'Cuenta Fan', 'Internet Hogar Fibra')">🌐 Internet Hogar</button>
+            <button type="button" style="--chip-color:#A3E635" class="chip-btn" onclick="quickSelectChip('Pagos Servicios Huasco (Luz y Agua)', 20000, 'Diego', 'Operaciones Huasco', 'Tenpo Diego', 'Pagos Servicios Huasco (Luz y Agua)')">💡 Serv. Huasco</button>
+            <button type="button" style="--chip-color:#F472B6" class="chip-btn chip-soledad" onclick="quickSelectChip('Gasto Común Condominio', 56315, 'Soledad', 'Servicios Hogar', 'Chequera BancoEstado', 'Gasto Común Condominio')">🏢 Gasto Común</button>
+            <button type="button" style="--chip-color:#34D399" class="chip-btn chip-soledad" onclick="quickSelectChip('Supermercado Hogar Limache', 120000, 'Soledad', 'Supermercado', 'Chequera BancoEstado', 'Lider Limache - Supermercado')">🛒 Supermercado</button>
+            <button type="button" style="--chip-color:#F43F5E" class="chip-btn chip-soledad" onclick="quickSelectChip('Tarjeta Smart Visa (Compromiso)', 50000, 'Soledad', 'Otros', 'Smart Visa', 'Cuota Tarjeta Smart Visa')">💳 Smart Visa</button>
+            <button type="button" style="--chip-color:#FDBA74" class="chip-btn" onclick="quickSelectChip('Snacks / Comida Turno Huasco', 33500, 'Diego', 'Operaciones Huasco', 'Tenpo Diego', 'Snacks Turno Huasco')">🥪 Snack</button>
+            <button type="button" style="--chip-color:#C084FC" class="chip-btn" onclick="quickSelectChip('Uber / Traslados', 25000, 'Diego', 'Operaciones Huasco', 'Tenpo Diego', 'Uber')">🚗 Uber</button>
+            <button type="button" style="--chip-color:#4ADE80" class="chip-btn" onclick="quickSelectChip('Comida Michis (Promedio)', 42200, 'Diego', 'Mascotas', 'Cuenta Fan', 'Comida Michis')">🐱 Comida Michis</button>
+            <button type="button" style="--chip-color:#E879F9" class="chip-btn" onclick="quickSelectChip('Arena Sanitaria Michis', 20000, 'Diego', 'Mascotas', 'Cuenta Fan', 'Arena Sanitaria Michis')">🐱 Arena Michis</button>
+            <button type="button" style="--chip-color:#818CF8" class="chip-btn" onclick="quickSelectChip('Pasajes Bus Huasco (8 tramos)', 28000, 'Diego', 'Operaciones Huasco', 'Tenpo Diego', 'Pasaje Bus Huasco')">🚌 Pasaje Bus</button>
+            <button type="button" style="--chip-color:#2DD4BF" class="chip-btn" onclick="quickSelectChip('Arriendo Habitación Huasco', 95000, 'Diego', 'Vivienda Huasco', 'Cuenta Fan', 'Arriendo Habitación Huasco')">🏠 Arriendo</button>
+            <button type="button" class="chip-btn chip-otra" onclick="quickSelectChip('', '', 'Diego', 'Otros', 'Cuenta Fan', '')">➕ Otra cuenta...</button>
           </div>
         </div>
 
@@ -455,7 +455,7 @@
           <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
             <div class="quick-chips-wrapper" style="margin:0;">
               <button type="button" class="chip-btn active" id="chkFilterHogar" onclick="setChecklistFilter('hogar')">🏠 Boletas Hogar</button>
-              <button type="button" class="chip-btn" id="chkFilterDiego" onclick="setChecklistFilter('diego')">🔵 Fijos Diego</button>
+              <button type="button" class="chip-btn" id="chkFilterDiego" onclick="setChecklistFilter('diego')">🔵 Cuentas Diego</button>
             <button type="button" class="chip-btn" id="chkFilterSoledad" onclick="setChecklistFilter('soledad')">🟣 Cuentas Soledad</button>
             <button type="button" class="chip-btn" id="chkFilterTodos" onclick="setChecklistFilter('todos')">📋 Ver Todas</button>
             </div>
@@ -1651,22 +1651,22 @@
     Hogar Compartido · Diego & Soledad
   </footer>
 
-  <script defer src="js/01-base.js?v=91"></script>
-  <script defer src="js/02-presupuesto.js?v=91"></script>
-  <script defer src="js/03-perfil-cofres.js?v=91"></script>
-  <script defer src="js/04-graficos-inicio.js?v=91"></script>
-  <script defer src="js/05-registro.js?v=91"></script>
-  <script defer src="js/06-checklist.js?v=91"></script>
-  <script defer src="js/07-pwa-enlace.js?v=91"></script>
-  <script defer src="js/08-nube.js?v=91"></script>
-  <script defer src="js/09-gastos.js?v=91"></script>
-  <script defer src="js/10-sueldos.js?v=91"></script>
-  <script defer src="js/11-historial-cierre.js?v=91"></script>
-  <script defer src="js/12-desplegables.js?v=91"></script>
-  <script defer src="js/13-categorias.js?v=91"></script>
-  <script defer src="js/14-tarjetas.js?v=91"></script>
-  <script defer src="js/15-analisis-mes.js?v=91"></script>
-  <script defer src="js/16-traspasos.js?v=91"></script>
+  <script defer src="js/01-base.js?v=92"></script>
+  <script defer src="js/02-presupuesto.js?v=92"></script>
+  <script defer src="js/03-perfil-cofres.js?v=92"></script>
+  <script defer src="js/04-graficos-inicio.js?v=92"></script>
+  <script defer src="js/05-registro.js?v=92"></script>
+  <script defer src="js/06-checklist.js?v=92"></script>
+  <script defer src="js/07-pwa-enlace.js?v=92"></script>
+  <script defer src="js/08-nube.js?v=92"></script>
+  <script defer src="js/09-gastos.js?v=92"></script>
+  <script defer src="js/10-sueldos.js?v=92"></script>
+  <script defer src="js/11-historial-cierre.js?v=92"></script>
+  <script defer src="js/12-desplegables.js?v=92"></script>
+  <script defer src="js/13-categorias.js?v=92"></script>
+  <script defer src="js/14-tarjetas.js?v=92"></script>
+  <script defer src="js/15-analisis-mes.js?v=92"></script>
+  <script defer src="js/16-traspasos.js?v=92"></script>
   <!-- Modal para Agregar Nuevo Ítem -->
   <div id="modalAddItem" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(4px); z-index:2000; align-items:center; justify-content:center; padding:1rem;">
     <div role="dialog" aria-modal="true" aria-labelledby="tituloAddItem" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); max-width:520px; width:100%; padding:1.5rem; box-shadow:var(--shadow-card);">
