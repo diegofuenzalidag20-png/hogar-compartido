@@ -193,6 +193,11 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-01] — Cuenta Fan y cuenta corriente BCI separadas mientras el sueldo no caiga en BCI (v88)
+* **Problema:** al cerrar noviembre, `bciEsPrincipal()` (fecha fija: desde diciembre 2026) juntó la Cuenta Fan con BCI y ocultó el cofre BCI, pero el cambio de cuenta del sueldo se atrasó por un trámite. Además el cierre no guardaba el saldo que quedaba en BCI.
+* **Arreglo:** `bciEsPrincipal()` lee `userProfile.bciPrincipal` (casilla "Mi sueldo ya cae en la cuenta corriente BCI" en Cuentas → Cofres de Diego, `cambiarBciPrincipal`). El cierre guarda `remanentes.bciDiego`; si falta (cierre de noviembre hecho con v87), `remanenteBci()` lo calcula del mes anterior cerrado en el historial (traspasos a BCI − gastos con BCI).
+* **Archivos:** `js/14-tarjetas.js`, `js/03-perfil-cofres.js`, `js/11-historial-cierre.js`, `index.html`, `dashboard_pareja.html`, `test_cofres.mjs`, pruebas BCI de `qa-local/qa.cjs`.
+
 ### [2026-11-25] — Cuenta corriente BCI con saldo propio en noviembre (v87)
 * **Problema:** `normalizeAccountKey` mandaba "BCI Cuenta Corriente" a `fanDiego`, así que un traspaso Cuenta Fan → BCI sumaba y restaba en la misma cuenta (no bajaba Fan) y un traspaso Mach → BCI subía la Cuenta Fan. Tampoco había cofre BCI donde ver el saldo antes de comprar.
 * **Arreglo:** hasta noviembre 2026 BCI tiene su clave `bciDiego` (cofre "Cuenta Corriente BCI": sin sueldo, solo traspasos menos sus gastos). Desde diciembre (`bciEsPrincipal()`) vuelve a `fanDiego` y el cofre se oculta (`soloSi`). El saldo BCI que quede en noviembre no se arrastra aparte (la cuenta principal parte con remanente 0, como siempre).

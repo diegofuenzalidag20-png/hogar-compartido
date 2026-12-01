@@ -131,12 +131,27 @@ let currentCardAnalysisFilter = 'all';
       return asignado > sueldo ? `<br><strong style="color:#F43F5E;">⚠️ Asignaste ${formatCLP(asignado - sueldo)} más que el sueldo.</strong>` : '';
     }
 
-    // Desde diciembre 2026 el sueldo de Diego cae en la cuenta corriente BCI; la Cuenta Fan sigue abierta
+    // Diego lo marca en Cuentas cuando su sueldo empiece a caer en la cuenta corriente BCI (no tiene fecha fija: el cambio se atrasó)
     function bciEsPrincipal() {
-      const [nombreMes, anioMes] = String(currentActiveMonth).trim().split(/\s+/);
-      const mes = monthNamesList.findIndex(m => m.toLowerCase() === String(nombreMes).toLowerCase());
-      const anio = parseInt(anioMes, 10);
-      return anio > 2026 || (anio === 2026 && mes >= 11);
+      return userProfile?.bciPrincipal === true;
+    }
+
+    // Saldo de la cuenta corriente BCI que viene del mes anterior. Si el cierre no lo guardó (cierre de noviembre 2026, antes de v88), se calcula del mes cerrado en el historial
+    let cacheSaldoBciAnterior = { raw: null, mes: null, valor: 0 };
+    function remanenteBci() {
+      const guardado = userProfile.remanentes?.bciDiego;
+      if (Number.isFinite(guardado)) return guardado;
+      const raw = localStorage.getItem('db_historial_meses');
+      if (cacheSaldoBciAnterior.raw === raw && cacheSaldoBciAnterior.mes === currentActiveMonth) return cacheSaldoBciAnterior.valor;
+      const anterior = parseSeguro(raw, []).find(m => m && m.estado === 'Cerrado' && getNextMonthLabel(m.nombre) === currentActiveMonth);
+      let valor = 0;
+      if (anterior) {
+        const entra = (anterior.traspasos || []).reduce((acc, t) => acc + (normalizeAccountKey(t.to) === 'bciDiego' ? Number(t.amount) || 0 : 0) - (normalizeAccountKey(t.from) === 'bciDiego' ? Number(t.amount) || 0 : 0), 0);
+        const gastado = (anterior.gastosDiarios || []).reduce((acc, e) => acc + (normalizeAccountKey(e.account) === 'bciDiego' ? Number(e.amount) || 0 : 0), 0);
+        valor = Math.max(0, entra - gastado);
+      }
+      cacheSaldoBciAnterior = { raw, mes: currentActiveMonth, valor };
+      return valor;
     }
 
     function cuentaPrincipalDiego() {
@@ -239,7 +254,7 @@ let currentCardAnalysisFilter = 'all';
       if (a.includes('mach')) return 'machDiego';
       if (/\bmp\b|mercado ?pago/.test(a)) return sole ? 'mpSoledad' : 'mpDiego';
       if (a.includes('bci') && (a.includes('cred') || a.includes('tarjeta'))) return 'tcBciDiego';
-      // Hasta noviembre 2026 la cuenta corriente BCI tiene su propio saldo (solo recibe traspasos); desde diciembre es el fondo principal, junto con la Cuenta Fan
+      // Mientras el sueldo no caiga en BCI, la cuenta corriente BCI tiene su propio saldo (solo recibe traspasos); después es el fondo principal, junto con la Cuenta Fan
       if (a.includes('bci')) return bciEsPrincipal() ? 'fanDiego' : 'bciDiego';
       if (a.includes('fan') || a.includes('chile')) return 'fanDiego';
       // Solo la Smart Visa de Soledad: otra tarjeta Visa no es suya
@@ -326,16 +341,16 @@ let currentCardAnalysisFilter = 'all';
         icon: '🏦'
       },
       {
-        // Solo hasta noviembre 2026: después sus gastos y traspasos van al fondo principal (fanDiego) y este cofre queda en $0, oculto
+        // Solo mientras BCI no sea la principal: después sus gastos y traspasos van al fondo principal (fanDiego) y este cofre se oculta
         key: 'bciDiego',
         name: 'Cuenta Corriente BCI',
-        desc: 'Cuenta nueva de Diego: por ahora solo tiene lo que le traspasas. Desde diciembre recibe el sueldo.',
+        desc: 'Cuenta nueva de Diego: por ahora solo tiene lo que le traspasas y lo que sobró del mes pasado.',
         owner: 'Diego',
         isPrimary: false,
         soloSi: () => !bciEsPrincipal(),
         sourceAccount: 'Traspasos',
         getBudget: () => 0,
-        getRemanente: () => 0,
+        getRemanente: () => remanenteBci(),
         color: '#0EA5E9',
         badgeClass: 'badge-blue',
         icon: '🏦'

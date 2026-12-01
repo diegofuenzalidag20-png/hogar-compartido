@@ -9,10 +9,10 @@ const html = [new URL('./index.html', import.meta.url), ...readdirSync(new URL('
 const fn = (name) => html.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n {4}}\\r?\\n`))[0];
 const names = ['textoRegla', 'normalizeAccountKey', 'netoTraspasos', 'getSmartCuotaPagada', 'getSmartCuotaDelMes', 'getSmartReservaChequera', 'getCuentaPrincipalDisponible', 'getMetaMensual', 'esAhorroPropio', 'bciEsPrincipal'];
 const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-const app = (expenses, cuota = 50000, traspasos = [], mes = 'Noviembre 2026') => new Function('expenses', 'userProfile', 'CARDS_ANALYSIS_CONFIG', 'currentAuditItems', 'traspasos', 'currentActiveMonth', 'monthNamesList',
+const app = (expenses, cuota = 50000, traspasos = [], mes = 'Noviembre 2026', bciPrincipal = false) => new Function('expenses', 'userProfile', 'CARDS_ANALYSIS_CONFIG', 'currentAuditItems', 'traspasos', 'currentActiveMonth', 'monthNamesList',
   `${names.map(fn).join('\n')}\nreturn { ${names.join(', ')} };`)(
   expenses,
-  { cofresSoledad: { smartVisa: cuota } },
+  { cofresSoledad: { smartVisa: cuota }, bciPrincipal },
   [{ key: 'chequeraSole', getRemanente: () => 0, getBudget: () => 1000 }, { key: 'fanDiego', getRemanente: () => 10, getBudget: () => 2000 }],
   [{ base: 300 }, { base: 700 }],
   traspasos,
@@ -47,7 +47,8 @@ const tras = (from, to, amount, date = '2026-11-10') => ({ from, to, amount, dat
 const t = app([], 50000, [tras('Mach', 'BCI Cuenta Corriente', 3270), tras('Cuenta Fan', 'Chequera BancoEstado', 1000)]);
 assert.equal(t.netoTraspasos('fanDiego'), -1000); // en noviembre la cuenta corriente BCI tiene saldo propio
 assert.equal(t.netoTraspasos('bciDiego'), 3270);
-assert.equal(app([], 50000, [tras('Mach', 'BCI Cuenta Corriente', 3270)], 'Diciembre 2026').netoTraspasos('fanDiego'), 3270); // desde diciembre es el fondo principal
+assert.equal(app([], 50000, [tras('Mach', 'BCI Cuenta Corriente', 3270)], 'Diciembre 2026').netoTraspasos('bciDiego'), 3270); // en diciembre sigue aparte mientras no se marque
+assert.equal(app([], 50000, [tras('Mach', 'BCI Cuenta Corriente', 3270)], 'Diciembre 2026', true).netoTraspasos('fanDiego'), 3270); // marcada como principal va al fondo principal
 assert.equal(app([], 50000, [tras('Cuenta Fan', 'BCI Cuenta Corriente', 5000)]).netoTraspasos('fanDiego'), -5000);
 assert.equal(t.netoTraspasos('machDiego'), -3270);
 assert.equal(t.netoTraspasos('chequeraSole'), 1000);

@@ -79,6 +79,17 @@
       triggerAutoSyncToCloud();
     }
 
+    // El sueldo de Diego pasa a caer en la cuenta corriente BCI: la Cuenta Fan y BCI se muestran como un solo fondo principal
+    function cambiarBciPrincipal(activar) {
+      userProfile.bciPrincipal = !!activar;
+      saveUserProfile();
+      updateDiegoColchonDisplay();
+      renderAuditTable();
+      updateChartsWithNewSalary();
+      renderCardAnalysis();
+      showToast(activar ? '🏦 La cuenta corriente BCI ahora es la principal (junto con la Cuenta Fan)' : '🏦 Cuenta Fan y cuenta corriente BCI separadas');
+    }
+
     // Auto-recuperación de remanentes si se cerró mes previamente pero los remanentes estaban en 0
     // Sincronización bidireccional permanente de sueldos, paneles, cofres y KPIs
     function syncProfileToInputs() {
@@ -257,6 +268,8 @@
       if (elDispMP) elDispMP.textContent = formatCLP(remMP + mp + netoTraspasos('mpDiego'));
 
       const nombreCuenta = bciEsPrincipal() ? 'Cuenta corriente BCI' : 'Cuenta Fan';
+      const chkBci = document.getElementById('chkBciPrincipal');
+      if (chkBci) chkBci.checked = bciEsPrincipal();
       document.querySelectorAll('.nombre-cuenta-diego').forEach(el => el.textContent = nombreCuenta);
 
       const elDesc = document.getElementById('diegoFanFormulaDesc');
