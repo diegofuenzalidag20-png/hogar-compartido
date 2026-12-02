@@ -33,9 +33,9 @@
 
     // Cuentas variables del presupuesto; el orden importa (lo más específico primero)
     const REGLAS_VARIABLES = {
+      // Accesorios, juguetes y mobiliario de los michis: antes que veterinario (un filtro de la fuente anotado como "Veterinario" es accesorio)
+      'item-36': { p: /juguete|rascador|castillo|fuente|bebedero|comedero|transportin|accesorio|cama (para )?(el |los )?(gato|michi)/, no: /comida|arena|vacuna/ },
       'item-26': { p: /veterin|vacuna/ },
-      // Accesorios, juguetes y mobiliario de los michis (ni comida, ni arena, ni veterinario)
-      'item-36': { p: /juguete|rascador|castillo|fuente|bebedero|comedero|transportin|accesorio|cama (para )?(el |los )?(gato|michi)/, no: /comida|arena|veterin|vacuna/ },
       'item-11': { p: /pasaje/, conHuasco: true },
       // Un snack de los michis es de su comida (item-5), no del turno
       'item-14': { p: /snack|\bturno\b/, no: /michi/, conHuasco: true },

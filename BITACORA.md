@@ -193,6 +193,9 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-02] — Categoría "Accesorios y juguetes Michis" (v94)
+* **Cambio:** nueva opción de categoría en el registro (grupo Mascotas) y `matchCategoryOptionIndex` la elige para juguete/rascador/castillo/fuente/bebedero/comedero/transportín/accesorio. La regla `item-36` va antes que `item-26` y ya no excluye "veterinario": un "Filtros fuente" anotado como Veterinario cuenta como accesorio; las vacunas siguen en item-26.
+
 ### [2026-12-02] — Reglas para las cuentas nuevas de diciembre (v93)
 * **Cambio:** `REGLAS_VARIABLES` reconoce `item-34` Servidor Contabo (/contabo|servidor/), `item-35` Feria / Verdulería / Pan (después de Supermercado) e `item-36` Accesorios y juguetes Michis (juguete, rascador, castillo, fuente, bebedero, comedero, transportín, accesorio; no comida, arena ni veterinario). Las cuentas se crean como ítems propios con esos ids. `item-18` (agua) ya no toma "fuente/bebedero/michi".
 * **Pruebas:** nueva prueba de enlaces de las cuentas de diciembre.

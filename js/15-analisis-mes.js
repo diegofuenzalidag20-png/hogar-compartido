@@ -591,7 +591,7 @@
 
       // Register PWA Service Worker con actualización forzada v26
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=93').then((reg) => {
+        navigator.serviceWorker.register('sw.js?v=94').then((reg) => {
           reg.update().catch(() => {});
         }).catch(() => {});
       }
