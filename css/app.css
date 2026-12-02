@@ -2181,3 +2181,15 @@ html.cargando main { opacity: 0; }
 .quick-chips-wrapper .chip-btn[style*="--chip-color"] { border: 1.5px solid var(--chip-color) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chip-color) 18%, transparent); }
 .quick-chips-wrapper .chip-btn[style*="--chip-color"]:hover { background: color-mix(in srgb, var(--chip-color) 14%, transparent) !important; }
 .quick-chips-wrapper .chip-btn.chip-otra { border: 1.5px dashed var(--text-muted) !important; }
+
+/* Modo transición (v95) */
+.transicion-resumen { display: grid; gap: 0.35rem; margin: 0.6rem 0; }
+.transicion-resumen > div { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.85rem; }
+.transicion-resumen span { color: var(--text-muted); }
+.transicion-resumen strong { font-family: monospace; }
+.transicion-falta { font-size: 0.8rem; line-height: 1.45; padding: 0.55rem 0.7rem; border-radius: 8px; border: 1px solid var(--monto-aviso); margin: 0.5rem 0; }
+.transicion-nota { font-size: 0.8rem; color: var(--text-muted); margin: 0.5rem 0 0; }
+.transicion-tabla { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 0.4rem; }
+.transicion-tabla th, .transicion-tabla td { padding: 0.35rem 0.3rem; border-bottom: 1px solid var(--border-color); text-align: right; }
+.transicion-tabla th:first-child, .transicion-tabla td:first-child { text-align: left; }
+.transicion-tabla td.transicion-baja { color: var(--monto-aviso); font-weight: 700; }

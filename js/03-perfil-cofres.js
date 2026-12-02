@@ -223,6 +223,7 @@
       updateDiegoColchonDisplay();
       updateSoleMargenDisplay();
       updateSmartVisaDisplay();
+      if (typeof renderModoTransicion === 'function') renderModoTransicion();
     }
 
     // Cofres compactos: cada fila muestra el monto principal de su cofre (copiado del campo o del total de adentro)

@@ -193,6 +193,11 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-02] — Modo transición para meses con sueldo bajo de Diego (v95)
+* **Motivo:** entre contratos el sueldo de Diego baja; los presupuestos normales no alcanzan y hay que recortar sin tocar lo indispensable (movilización a Huasco, comida, dividendo, michis, remedios, servicios).
+* **Cambio (js/10-sueldos.js):** tarjeta "Modo transición" en Cuentas. `TRANSICION_RECORTES` define lo flexible en orden de recorte con su mínimo: ahorro Mercado Pago (0), salidas (30.000), comida fuera (30.000), accesorios michis (0), Crunchyroll (0), Mach (70.000 al mes), snacks de viaje (60.000), Uber (30.000). `planTransicion()` toma sueldo de Diego + remanentes (Fan, Tenpo, Mach), resta lo indispensable de Diego (sus otros ítems) y los mínimos, y devuelve lo que sobra en orden inverso al recorte. Si falta, propone sacarlo del fondo de Mercado Pago y el resto con la tarjeta BCI. Al activarlo guarda los montos normales en `userProfile.modoTransicion.normales`; se recalcula al guardar el sueldo de Diego (`aplicarYGuardarSueldos`) y al desactivarlo restaura todo (Mercado Pago por su cofre, Mach por el monto de cada lunes).
+* **Pruebas:** nueva prueba "modo transición" (recorta al mínimo con sueldo bajo, no toca indispensables, puente cuadra, vuelve al normal con sueldo alto y al desactivar).
+
 ### [2026-12-02] — Categoría "Accesorios y juguetes Michis" (v94)
 * **Cambio:** nueva opción de categoría en el registro (grupo Mascotas) y `matchCategoryOptionIndex` la elige para juguete/rascador/castillo/fuente/bebedero/comedero/transportín/accesorio. La regla `item-36` va antes que `item-26` y ya no excluye "veterinario": un "Filtros fuente" anotado como Veterinario cuenta como accesorio; las vacunas siguen en item-26.
 
