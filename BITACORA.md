@@ -193,6 +193,10 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-02] — Reglas para las cuentas nuevas de diciembre (v93)
+* **Cambio:** `REGLAS_VARIABLES` reconoce `item-34` Servidor Contabo (/contabo|servidor/), `item-35` Feria / Verdulería / Pan (después de Supermercado) e `item-36` Accesorios y juguetes Michis (juguete, rascador, castillo, fuente, bebedero, comedero, transportín, accesorio; no comida, arena ni veterinario). Las cuentas se crean como ítems propios con esos ids. `item-18` (agua) ya no toma "fuente/bebedero/michi".
+* **Pruebas:** nueva prueba de enlaces de las cuentas de diciembre.
+
 ### [2026-12-01] — Atajos del registro ordenados por uso y con contorno de color; "Cuentas Diego" (v92)
 * **Atajos:** `ordenarAtajosRegistro()` (js/05-registro.js, se llama al abrir la hoja de registro) ordena los atajos por cuántos gastos del mes pasado (mes cerrado en el historial; si no hay, el mes en curso) les corresponden: cada gasto cuenta para el atajo con más palabras en común con su detalle o, si no hay ninguna, para el único atajo de su categoría (salvo "Otros"). Empate: cuántas veces se usó la cuenta del atajo; luego el orden original. "Otra cuenta…" queda al final.
 * **Contorno:** cada atajo tiene su color (`--chip-color` en el HTML, borde de 1,5 px); "Otra cuenta…" lleva borde punteado.

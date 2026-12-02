@@ -10,7 +10,8 @@
       'item-2': { p: /arriendo habitaci/, conHuasco: true },
       'item-3': { p: /servicios huasco/, conHuasco: true },
       'item-17': { p: /\bluz\b|chilquinta/ },
-      'item-18': { p: /\bagua\b|esval/ },
+      // El agua de la fuente de los michis no es la cuenta del agua
+      'item-18': { p: /\bagua\b|esval/, no: /fuente|bebedero|michi/ },
       'item-19': { p: /\bgas\b/ },
       'item-21': { p: /gasto com[uú]n|condominio/ },
       'item-20c': { p: /internet/ },
@@ -33,6 +34,8 @@
     // Cuentas variables del presupuesto; el orden importa (lo más específico primero)
     const REGLAS_VARIABLES = {
       'item-26': { p: /veterin|vacuna/ },
+      // Accesorios, juguetes y mobiliario de los michis (ni comida, ni arena, ni veterinario)
+      'item-36': { p: /juguete|rascador|castillo|fuente|bebedero|comedero|transportin|accesorio|cama (para )?(el |los )?(gato|michi)/, no: /comida|arena|veterin|vacuna/ },
       'item-11': { p: /pasaje/, conHuasco: true },
       // Un snack de los michis es de su comida (item-5), no del turno
       'item-14': { p: /snack|\bturno\b/, no: /michi/, conHuasco: true },
@@ -40,6 +43,8 @@
       'item-12': { p: /\buber\b(?! eats)|colectivo|traslado/, conHuasco: true },
       'item-13': { p: /\bmetro\b|\befe\b/, conHuasco: true },
       'item-22': { p: /supermercado|lider|mayorista|unimarc|santa isabel/ },
+      'item-35': { p: /feria|verduler|panaderi|\bpan\b/ },
+      'item-34': { p: /contabo|servidor/ },
       'item-30': { p: /consulta|dental/ },
       'item-29': { p: /bolsillo personal|gastos propios/ },
       'item-28': { p: /imprevist|gastos hogar/ },
