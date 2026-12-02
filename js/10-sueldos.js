@@ -176,7 +176,9 @@
       const items = TRANSICION_RECORTES.map(r => {
         const it = currentAuditItems.find(x => x.id === r.id);
         const normal = normales[r.id] ?? montoActualTransicion(r.id);
-        return { id: r.id, nombre: it?.name || r.id, existe: !!it, normal, min: Math.min(r.min, normal) };
+        // Lo ya gastado este mes no se puede recortar (en Mercado Pago el "real" es el mismo aporte, no un gasto)
+        const gastado = r.id === 'item-16' ? 0 : Number(it?.actual) || 0;
+        return { id: r.id, nombre: it?.name || r.id, existe: !!it, normal, min: Math.min(normal, Math.max(r.min, gastado)) };
       }).filter(r => r.existe);
       const flex = new Set(items.map(r => r.id));
       const indispensable = currentAuditItems
