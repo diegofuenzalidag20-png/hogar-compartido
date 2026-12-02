@@ -173,11 +173,13 @@
 
     function planTransicion() {
       const normales = userProfile.modoTransicion?.activo ? (userProfile.modoTransicion.normales || {}) : {};
+      // Aporte ya hecho: el ahorro del mes ya está en Mercado Pago, no se recorta y pasa a ser parte del fondo
+      const mantenerMp = !!userProfile.modoTransicion?.mantenerMp;
       const items = TRANSICION_RECORTES.map(r => {
         const it = currentAuditItems.find(x => x.id === r.id);
         const normal = normales[r.id] ?? montoActualTransicion(r.id);
         // Lo ya gastado este mes no se puede recortar (en Mercado Pago el "real" es el mismo aporte, no un gasto)
-        const gastado = r.id === 'item-16' ? 0 : Number(it?.actual) || 0;
+        const gastado = r.id === 'item-16' ? (mantenerMp ? normal : 0) : Number(it?.actual) || 0;
         return { id: r.id, nombre: it?.name || r.id, existe: !!it, normal, min: Math.min(normal, Math.max(r.min, gastado)) };
       }).filter(r => r.existe);
       const flex = new Set(items.map(r => r.id));
@@ -194,10 +196,10 @@
         libre -= extra;
       });
       const falta = Math.max(0, -libre);
-      const fondo = rem.mpDiego || 0;
+      const fondo = (rem.mpDiego || 0) + (mantenerMp ? items.find(r => r.id === 'item-16')?.ajustado || 0 : 0);
       const desdeFondo = Math.min(falta, fondo);
       const recorte = items.reduce((s, r) => s + r.normal - r.ajustado, 0);
-      return { items, indispensable, remanentes, sueldo, falta, fondo, desdeFondo, conTarjeta: falta - desdeFondo, recorte, sobra: Math.max(0, libre) };
+      return { mantenerMp, items, indispensable, remanentes, sueldo, falta, fondo, desdeFondo, conTarjeta: falta - desdeFondo, recorte, sobra: Math.max(0, libre) };
     }
 
     // Deja cada ítem flexible en el monto pedido (Mercado Pago y Mach tienen su propio origen: el cofre y el monto de cada lunes)
@@ -253,6 +255,13 @@
       showToast(`📉 Modo transición: se recortan ${formatCLP(plan.recorte)}${plan.falta > 0 ? ` y faltan ${formatCLP(plan.falta)}` : ''}`);
     }
 
+    function cambiarMantenerMp(mantener) {
+      if (!userProfile.modoTransicion?.activo) return;
+      userProfile.modoTransicion.mantenerMp = !!mantener;
+      aplicarTransicion();
+      guardarYDibujarTransicion();
+    }
+
     function renderModoTransicion() {
       const caja = document.getElementById('modoTransicionDetalle');
       const btn = document.getElementById('btnModoTransicion');
@@ -268,7 +277,7 @@
       }
       const filas = plan.items.map(r => `<tr><td>${r.nombre}</td><td>${formatCLP(r.normal)}</td><td class="${r.ajustado < r.normal ? 'transicion-baja' : ''}">${formatCLP(r.ajustado)}</td></tr>`).join('');
       const puente = plan.falta > 0
-        ? `<p class="transicion-falta">⚠️ Faltan <strong>${formatCLP(plan.falta)}</strong>: saca ${formatCLP(plan.desdeFondo)} del fondo de Mercado Pago (tiene ${formatCLP(plan.fondo)})${plan.conTarjeta > 0 ? ` y ${formatCLP(plan.conTarjeta)} con la tarjeta BCI, pagándola completa el mes siguiente` : ''}. Si llega plata extra (anexo, aguinaldo), súmala al sueldo de Diego y el plan se recalcula.</p>`
+        ? `<p class="transicion-falta">⚠️ Faltan <strong>${formatCLP(plan.falta)}</strong>: paga ${formatCLP(plan.desdeFondo)} con la tarjeta de Mercado Pago a medida que lo necesites (sale del fondo, que tiene ${formatCLP(plan.fondo)}; registra esos gastos con la cuenta Mercado Pago)${plan.conTarjeta > 0 ? ` y ${formatCLP(plan.conTarjeta)} con la tarjeta de crédito BCI, pagándola completa el mes siguiente` : ''}. Si llega plata extra (anexo, aguinaldo), súmala al sueldo de Diego y el plan se recalcula.</p>`
         : plan.recorte === 0 ? `<p class="transicion-nota">✅ El sueldo ya alcanza para el presupuesto normal: puedes volver al normal.</p>` : '';
       caja.innerHTML = `
         <div class="transicion-resumen">
@@ -276,6 +285,7 @@
           <div><span>Indispensable (no se toca)</span><strong>${formatCLP(plan.indispensable)}</strong></div>
           <div><span>Recortado este mes</span><strong>${formatCLP(plan.recorte)}</strong></div>
         </div>
+        <label class="transicion-nota" style="display:flex; gap:0.5rem; align-items:flex-start; cursor:pointer;"><input type="checkbox" ${plan.mantenerMp ? 'checked' : ''} onchange="cambiarMantenerMp(this.checked)"> El aporte a Mercado Pago de este mes ya se hizo (no se recorta y queda en el fondo)</label>
         ${puente}
         <table class="transicion-tabla"><thead><tr><th>Flexible</th><th>Normal</th><th>Este mes</th></tr></thead><tbody>${filas}</tbody></table>`;
     }

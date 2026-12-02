@@ -193,6 +193,10 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-02] — Modo transición: aporte a Mercado Pago ya hecho y puente con su tarjeta (v97)
+- Casilla en la tarjeta del modo: "El aporte a Mercado Pago de este mes ya se hizo". Con ella el ahorro no se recorta y se suma al fondo (`userProfile.modoTransicion.mantenerMp`).
+- El puente ahora dice pagar con la tarjeta de Mercado Pago (sale del fondo) y solo el resto con la tarjeta de crédito BCI.
+
 ### [2026-12-02] — Modo transición: no recorta por debajo de lo ya gastado (v96)
 * **Cambio:** el mínimo de cada ítem flexible es el mayor entre su mínimo y lo ya gastado este mes (sin pasar del normal); Mercado Pago no cuenta su aporte como gasto. Ej.: accesorios michis queda en los $12.990 ya gastados, no en $0, y lo que falta cuadra con la realidad.
 
