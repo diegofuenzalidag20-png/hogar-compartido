@@ -193,6 +193,11 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-03] — "Puedes gastar hoy" por cuenta (v101)
+- Decía "Hoy no llevas gastos" porque ignoraba cuentas fijas y pasajes. Ahora muestra todo lo gastado hoy y ayer, e indica qué parte ya estaba apartada.
+- Aparta todo el presupuesto necesario que falta (antes solo fijas, pasajes y servidor). Solo los `GUSTOS` salen de lo libre: una compra del súper ya no deja el día en $0.
+- Calcula cuenta por cuenta: avisa cuál no alcanza para lo suyo, desde dónde cubrirla y con cuál pagar. Las compras a crédito bajan el monto; el cupo no lo sube.
+
 ### [2026-12-02] — "Puedes gastar hoy" e ingresos extra (v100)
 - Inicio muestra un monto por persona (`puedesGastarHoy`): saldo de sus cuentas sin ahorro, menos cuentas fijas, pasajes y servidor por pagar, repartido en los días que quedan. En modo transición suma el fondo de Mercado Pago de Diego.
 - Ingresos extra (aguinaldo, reembolsos) en Cuentas: se guardan como traspaso desde "Ingreso extra", suman a su cuenta y a los ingresos del mes, y recalculan el modo transición sin tocar el sueldo.

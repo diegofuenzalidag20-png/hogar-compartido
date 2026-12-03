@@ -622,16 +622,23 @@
     }
 
     // ==============================================================
-    // PUEDES GASTAR HOY: lo que hay en las cuentas menos lo que falta pagar, repartido en los días que quedan
+    // PUEDES GASTAR HOY: lo que hay en cada cuenta menos lo necesario que falta pagar, repartido en los días que quedan
     // ==============================================================
     const CUENTAS_AHORRO = ['mpDiego', 'mpSoledad', 'reservaSole'];
-    // Variables que no se pueden dejar de pagar: se apartan igual que una cuenta fija (pasajes a Huasco, servidor)
-    const GASTO_RESERVADO = ['item-11', 'item-34'];
+    // Comida fuera, gastos personales, salidas y accesorios de los michis: salen de lo libre. Todo lo demás del presupuesto se aparta.
+    const GUSTOS = ['item-27', 'item-29', 'item-31', 'item-36'];
+    const seAparta = (it) => Number(it.base) > 0 && !GUSTOS.includes(it.id) && !esAhorroPropio(it);
 
     function saldoCuenta(cfg) {
       if (cfg.key === 'machDiego') return getMachSemanal().disponible;
       const gastado = expenses.reduce((s, g) => normalizeAccountKey(g.account) === cfg.key ? s + (Number(g.amount) || 0) : s, 0);
       return cfg.getRemanente() + cfg.getBudget() + netoTraspasos(cfg.key) - gastado;
+    }
+
+    // Comprar a crédito también es gastar: se aparta para pagar la tarjeta. La deuda antigua de la Smart Visa ya va en su cuota (item-23)
+    function creditoPorPagar(cfg) {
+      const compras = expenses.reduce((s, g) => normalizeAccountKey(g.account) === cfg.key ? s + (Number(g.amount) || 0) : s, 0);
+      return Math.max(0, cfg.key === 'smartVisaSole' ? compras - (userProfile.smartVisaConfig?.pagoCompras ?? 0) : cfg.getRemanente() + compras - cfg.getPago());
     }
 
     // null si el mes activo ya terminó y falta cerrarlo
@@ -641,23 +648,55 @@
       const anio = parseInt(anioMes, 10);
       const dias = Math.round((new Date(anio, mes + 1, 0) - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 864e5) + 1;
       if (mes < 0 || !(dias >= 1)) return null;
-      const hoyISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-      const fijas = cuentasFijasPendientes(new Date(anio, mes + 1, 0, 23, 59, 59));
+      const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const hoyISO = iso(hoy), ayerISO = iso(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1));
+      const fijas = new Set(cuentasFijasPendientes(new Date(anio, mes + 1, 0, 23, 59, 59)));
+      const suma = (lista) => lista.reduce((s, g) => s + (Number(g.amount) || 0), 0);
       return ['Diego', 'Soledad'].map(owner => {
         // En modo transición el fondo de Mercado Pago es parte del plan para llegar a fin de mes
         const usaFondo = owner === 'Diego' && !!userProfile.modoTransicion?.activo;
-        const cuentas = CARDS_ANALYSIS_CONFIG.filter(c => c.owner === owner && !c.esCredito && (!c.soloSi || c.soloSi()) && (!CUENTAS_AHORRO.includes(c.key) || (usaFondo && c.key === 'mpDiego')));
-        const saldo = cuentas.reduce((s, c) => s + saldoCuenta(c), 0);
-        const fondo = usaFondo ? saldoCuenta(cuentas.find(c => c.key === 'mpDiego')) : 0;
-        // La cuota Smart Visa planificada ya está descontada de la Chequera
-        const porPagar = fijas.filter(it => it.resp === owner).reduce((s, it) => s + Math.max(0, (Number(it.base) || 0) - (it.id === 'item-23' ? getSmartReservaChequera() : 0)), 0)
-          + currentAuditItems.filter(it => it.resp === owner && GASTO_RESERVADO.includes(it.id)).reduce((s, it) => s + Math.max(0, (Number(it.base) || 0) - (Number(it.actual) || 0)), 0);
+        const mias = CARDS_ANALYSIS_CONFIG.filter(c => c.owner === owner && (!c.soloSi || c.soloSi()));
+        const cuentas = mias.filter(c => !c.esCredito && (!CUENTAS_AHORRO.includes(c.key) || (usaFondo && c.key === 'mpDiego')))
+          .map(c => ({ key: c.key, principal: c.isPrimary, nombre: c.name.replace(/ (Prepago|Diego|Soledad|Electrónica|Banco de Chile)\b/g, ''), saldo: saldoCuenta(c), apartado: 0 }));
+
+        const apartados = currentAuditItems.filter(it => (it.resp === 'Soledad' ? 'Soledad' : 'Diego') === owner && seAparta(it)).map(it => ({
+          nombre: it.name.replace(/\s*\(.*\)$/, ''), key: normalizeAccountKey(it.cuenta),
+          // La cuota Smart Visa planificada ya está descontada de la Chequera
+          monto: CHECKLIST_FIJOS[it.id] ? (fijas.has(it) ? it.base - (it.id === 'item-23' ? getSmartReservaChequera() : 0) : 0) : it.base - (Number(it.actual) || 0)
+        })).concat(mias.filter(c => c.esCredito).map(c => ({ nombre: `Compras con ${c.name}`, key: '', monto: creditoPorPagar(c) }))).filter(a => a.monto > 0);
+        apartados.forEach(a => { (cuentas.find(c => c.key === a.key) || cuentas.find(c => c.principal)).apartado += a.monto; });
+
+        // Si a una cuenta no le alcanza para lo suyo, lo cubre la que tenga más libre
+        cuentas.forEach(c => { c.libre = c.saldo - c.apartado; });
+        const faltantes = [];
+        cuentas.filter(c => c.libre < 0).forEach(c => {
+          const falta = { nombre: c.nombre, saldo: c.saldo, monto: -c.libre, desde: [] };
+          cuentas.filter(o => o.libre > 0).sort((a, b) => b.libre - a.libre).forEach(o => {
+            const pasa = Math.min(o.libre, -c.libre);
+            if (pasa <= 0) return;
+            o.libre -= pasa;
+            c.libre += pasa;
+            falta.desde.push(o.nombre);
+          });
+          faltantes.push(falta);
+        });
+
+        const saldo = cuentas.reduce((s, c) => s + c.saldo, 0);
+        const porPagar = apartados.reduce((s, a) => s + a.monto, 0);
         const libre = saldo - porPagar;
-        const claves = new Set(cuentas.map(c => c.key));
-        const gastadoHoy = expenses.filter(g => g.date === hoyISO && claves.has(normalizeAccountKey(g.account)) && !isExpenseFijo(g.category, g.desc) && !GASTO_RESERVADO.includes(itemIdDeGasto(g)))
-          .reduce((s, g) => s + (Number(g.amount) || 0), 0);
-        // Lo gastado hoy baja el monto de hoy peso por peso; lo que sobre o falte se reparte en los días siguientes
-        return { owner, saldo, fondo, porPagar, libre, dias, gastadoHoy, hoy: (libre + gastadoHoy) / dias - gastadoHoy, manana: dias > 1 ? libre / (dias - 1) : 0 };
+        const suyos = expenses.filter(g => (duenoDeCuenta(g.account) || g.payer) === owner);
+        const deHoy = suyos.filter(g => g.date === hoyISO);
+        // Pagar algo apartado no baja el monto de hoy; el resto lo baja peso por peso y lo que sobre o falte se reparte en los días siguientes
+        const gastadoHoy = suma(deHoy.filter(g => {
+          const it = currentAuditItems.find(x => x.id === itemIdDeGasto(g));
+          return !(it && seAparta(it)) && !isExpenseFijo(g.category, g.desc);
+        }));
+        const deHoyMonto = (libre + gastadoHoy) / dias - gastadoHoy;
+        const conQue = [];
+        let cubierto = 0;
+        cuentas.filter(c => c.libre > 0).sort((a, b) => b.libre - a.libre).forEach(c => { if (cubierto < deHoyMonto) { conQue.push(c.nombre); cubierto += c.libre; } });
+        return { owner, cuentas, apartados, faltantes, conQue, saldo, fondo: cuentas.find(c => c.key === 'mpDiego')?.saldo || 0, porPagar, libre, dias,
+          gastadoHoy, totalHoy: suma(deHoy), totalAyer: suma(suyos.filter(g => g.date === ayerISO)), hoy: deHoyMonto, manana: dias > 1 ? libre / (dias - 1) : 0 };
       });
     }
 
@@ -668,16 +707,23 @@
       caja.hidden = !datos;
       if (!datos) return;
       const redondo = (v) => formatCLP(Math.max(0, Math.floor(v / 100) * 100));
+      const lista = (xs) => xs.join(' y ');
+      const estado = (d) => d.libre <= 0 ? `Faltan ${formatCLP(-d.libre)} para lo necesario del mes` : d.hoy < 100 ? `Ya usaste lo de hoy. Mañana: ${redondo(d.manana)}` : `Paga con ${lista(d.conQue)}`;
+      const llevas = (d) => !d.totalHoy ? 'Hoy sin gastos' : `Hoy: ${formatCLP(d.totalHoy)}${!d.gastadoHoy ? ' (ya apartado)' : d.gastadoHoy < d.totalHoy ? ` (${formatCLP(d.totalHoy - d.gastadoHoy)} ya apartado)` : ''}`;
       document.getElementById('puedesGastarMontos').innerHTML = datos.map(d => `
         <div class="gasta-persona" data-persona="${d.owner}">
           <small>${d.owner}</small><strong class="${d.hoy >= 100 ? '' : 'gasta-cero'}">${redondo(d.hoy)}</strong>
-          <small>${d.libre <= 0 ? `Faltan ${formatCLP(-d.libre)} para lo que queda por pagar` : d.hoy < 100 ? `Ya usaste lo de hoy. Mañana: ${redondo(d.manana)}` : d.gastadoHoy ? `Hoy llevas ${formatCLP(d.gastadoHoy)}` : 'Hoy no llevas gastos'}</small>
+          <small>${estado(d)}</small>
+          <small class="gasta-llevas">${llevas(d)}${d.totalAyer ? `<br>Ayer: ${formatCLP(d.totalAyer)}` : ''}</small>
         </div>`).join('');
       const fila = (t, v) => `<div class="meta-real-fila"><span>${t}</span><strong>${v < 0 ? '-' : ''}${formatCLP(Math.abs(v))}</strong></div>`;
       document.getElementById('puedesGastarCalculo').innerHTML = datos.map(d => `<p class="gasta-titulo">${d.owner}</p>`
-        + fila('En sus cuentas', d.saldo - d.fondo) + (d.fondo ? fila('Fondo de Mercado Pago (modo transición)', d.fondo) : '') + fila('Falta por pagar', -d.porPagar)
-        + fila(`Libre para ${d.dias} ${d.dias === 1 ? 'día' : 'días'}`, d.libre)).join('')
-        + '<p class="hist-nota">Falta por pagar: cuentas fijas, pasajes a Huasco y servidor. El súper, la comida fuera y los gustos salen de lo libre.</p>';
+        + d.cuentas.filter(c => c.saldo || c.apartado).map(c => fila(`Saldo ${c.nombre}`, c.saldo)).join('')
+        + fila('Apartado para lo necesario', -d.porPagar)
+        + fila(`Libre para ${d.dias} ${d.dias === 1 ? 'día' : 'días'}`, d.libre)
+        + d.faltantes.map(f => `<p class="hist-nota">⚠️ ${f.saldo < 0 ? `${f.nombre} aparece con ${formatCLP(-f.saldo)} en contra: si le pasaste plata, anota el traspaso en Cuentas` : `${f.nombre} no alcanza para lo suyo, faltan ${formatCLP(f.monto)}${f.desde.length ? `: pásalos desde ${lista(f.desde)}` : ''}`}.</p>`).join('')
+        + (d.apartados.length ? `<p class="hist-nota">Apartado: ${d.apartados.map(a => `${escapeHtml(a.nombre)} ${formatCLP(a.monto)}`).join(' · ')}.</p>` : '')).join('')
+        + '<p class="hist-nota">Los saldos salen de lo registrado en la app, no del banco. El cupo de las tarjetas de crédito no cuenta como plata disponible.</p>';
     }
 
     function renderProyeccionMes(hoy = new Date()) {
@@ -743,7 +789,7 @@
 
       // Register PWA Service Worker con actualización forzada v26
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=100').then((reg) => {
+        navigator.serviceWorker.register('sw.js?v=101').then((reg) => {
           reg.update().catch(() => {});
         }).catch(() => {});
       }
