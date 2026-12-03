@@ -66,9 +66,10 @@
               ? dateB.localeCompare(dateA) // Descendente: día más reciente primero (arriba)
               : dateA.localeCompare(dateB); // Ascendente: día 1° primero (arriba)
           }
-          return currentExpenseSortOrder === 'desc'
-            ? b._origIndex - a._origIndex
-            : a._origIndex - b._origIndex;
+          // Mismo día: manda la hora en que se subió (va en el id); sin ella, los nuevos están al inicio de la lista
+          const subido = (g) => Number(/^exp-(\d{13})/.exec(g.id)?.[1]) || 0;
+          const masNuevo = (subido(b) - subido(a)) || (a._origIndex - b._origIndex);
+          return currentExpenseSortOrder === 'desc' ? masNuevo : -masNuevo;
         });
 
       // 3. Tabla de escritorio y tarjetas del teléfono. En el teléfono la tabla está oculta: se arma al pasar a escritorio

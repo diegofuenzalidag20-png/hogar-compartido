@@ -193,6 +193,9 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-02] — El último gasto subido queda primero (v99)
+- Entre gastos del mismo día el desempate estaba al revés: el recién subido quedaba debajo del anterior. Ahora manda la hora de subida, que va en el id.
+
 ### [2026-12-02] — Historial con el mes en curso y tarjetas de Análisis interactivas (v98)
 - El gráfico "Evolución del hogar" solo tomaba meses cerrados. Ahora suma el mes en curso (`mesEnCursoHist`), con tramo punteado y solo con lo pagado; no cuenta en promedio, máximo ni mínimo. La fila "en curso" de la tabla usa lo mismo.
 - Las 6 tarjetas de Análisis abren su detalle (`mostrarDetalleKpi`): sueldos, gastos con filtros y edición, presupuesto por cuenta, proyección de fin de mes y desglose del disponible.
