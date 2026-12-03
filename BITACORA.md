@@ -193,6 +193,10 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-02] — Historial con el mes en curso y tarjetas de Análisis interactivas (v98)
+- El gráfico "Evolución del hogar" solo tomaba meses cerrados. Ahora suma el mes en curso (`mesEnCursoHist`), con tramo punteado y solo con lo pagado; no cuenta en promedio, máximo ni mínimo. La fila "en curso" de la tabla usa lo mismo.
+- Las 6 tarjetas de Análisis abren su detalle (`mostrarDetalleKpi`): sueldos, gastos con filtros y edición, presupuesto por cuenta, proyección de fin de mes y desglose del disponible.
+
 ### [2026-12-02] — Modo transición: aporte a Mercado Pago ya hecho y puente con su tarjeta (v97)
 - Casilla en la tarjeta del modo: "El aporte a Mercado Pago de este mes ya se hizo". Con ella el ahorro no se recorta y se suma al fondo (`userProfile.modoTransicion.mantenerMp`).
 - El puente ahora dice pagar con la tarjeta de Mercado Pago (sale del fondo) y solo el resto con la tarjeta de crédito BCI.

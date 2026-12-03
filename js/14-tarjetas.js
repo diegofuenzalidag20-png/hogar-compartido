@@ -805,14 +805,19 @@ let currentCardAnalysisFilter = 'all';
     function resumenCuentaHist(meses, k) {
       const validos = meses.filter(m => (m[k] || 0) > 0);
       if (!validos.length) return null;
-      const orden = [...validos].sort((a, b) => a[k] - b[k]);
+      // El mes en curso se muestra como último, pero no cuenta en promedio, máximo ni mínimo
+      const cerrados = validos.filter(m => !m.enCurso);
+      if (!cerrados.length) return null;
+      const orden = [...cerrados].sort((a, b) => a[k] - b[k]);
       const ultimo = validos[validos.length - 1];
       const [mes, anio] = ultimo.code.split('-');
       const anterior = validos.find(m => m.code === `${mes}-${String(Number(anio) - 1).padStart(2, '0')}`) || null;
-      return { promedio: Math.round(validos.reduce((s, m) => s + m[k], 0) / validos.length), minimo: orden[0], maximo: orden[orden.length - 1], ultimo, anterior };
+      return { promedio: Math.round(cerrados.reduce((s, m) => s + m[k], 0) / cerrados.length), minimo: orden[0], maximo: orden[orden.length - 1], ultimo, anterior };
     }
 
     function comparacionHist(r, k) {
+      // Estos se van sumando durante el mes: compararlos a medias diría que bajaron
+      if (r.ultimo.enCurso && ['michis', 'total'].includes(k)) return '<span class="hist-igual">Mes en curso: aún puede subir</span>';
       if (!r.anterior) return '';
       const pct = Math.round(((r.ultimo[k] - r.anterior[k]) / r.anterior[k]) * 100);
       if (pct === 0) return `<span class="hist-igual">Igual que ${escapeHtml(r.anterior.code)}</span>`;
@@ -822,9 +827,13 @@ let currentCardAnalysisFilter = 'all';
     function renderHistoricoPanel() {
       const cont = document.getElementById('histServicios');
       if (!cont) return;
-      const meses = getConsolidatedHistoricalMonths();
+      const cerrados = getConsolidatedHistoricalMonths();
+      const enCurso = mesEnCursoHist();
+      const todos = cerrados.some(m => m.code === enCurso.code) ? cerrados : [...cerrados, enCurso];
       const cuenta = HIST_CUENTAS.find(c => c.k === histEstado.cuenta);
       const comparar = !cuenta;
+      const clavesVista = comparar ? ['luz', 'gas', 'agua'] : [cuenta.k];
+      const meses = todos.filter(m => !m.enCurso || clavesVista.some(k => m[k] > 0));
       const vista = comparar ? 'tiempo' : histEstado.vista;
 
       const boton = (activo, attrs, texto) => `<button type="button" class="hist-chip${activo ? ' activa' : ''}" aria-pressed="${activo}" ${attrs}>${texto}</button>`;
@@ -837,7 +846,7 @@ let currentCardAnalysisFilter = 'all';
       const destacado = document.getElementById('histDestacado');
       const r = cuenta ? resumenCuentaHist(meses, cuenta.k) : null;
       destacado.innerHTML = !r ? '<p class="hist-nota">Luz, Gas y Agua juntas, para comparar su temporada alta y baja.</p>' : `
-        <div class="hist-principal"><small>${escapeHtml(r.ultimo.code)}</small><strong>${formatCLP(r.ultimo[cuenta.k])}</strong>${comparacionHist(r, cuenta.k)}</div>
+        <div class="hist-principal"><small>${escapeHtml(r.ultimo.code)}${r.ultimo.enCurso ? ' · en curso' : ''}</small><strong>${formatCLP(r.ultimo[cuenta.k])}</strong>${comparacionHist(r, cuenta.k)}</div>
         <div class="hist-datos">
           <div><small>Promedio</small><strong>${formatCLP(r.promedio)}</strong></div>
           <div><small>Máximo · <span style="white-space:nowrap">${escapeHtml(r.maximo.code)}</span></small><strong class="hist-sube">${formatCLP(r.maximo[cuenta.k])}</strong></div>
@@ -845,7 +854,7 @@ let currentCardAnalysisFilter = 'all';
         </div>`;
 
       document.getElementById('histResumen').innerHTML = HIST_CUENTAS.map(c => {
-        const x = resumenCuentaHist(meses, c.k);
+        const x = resumenCuentaHist(todos, c.k);
         if (!x) return '';
         return `<button type="button" class="hist-fila${c.k === histEstado.cuenta ? ' activa' : ''}" onclick="setHistorico({ cuenta: '${c.k}' }); document.getElementById('histServicios').scrollIntoView({ block: 'center' });">
           <span class="hist-fila-nombre">${c.icono} ${c.nombre}</span>
@@ -878,18 +887,20 @@ let currentCardAnalysisFilter = 'all';
       } else {
         const visibles = histEstado.rango ? meses.slice(-histEstado.rango) : meses;
         labels = visibles.map(m => m.code);
+        // Tramo punteado hacia el mes en curso
+        const segment = { borderDash: (s) => visibles[s.p1DataIndex]?.enCurso ? [5, 4] : undefined };
         if (comparar) {
           datasets = HIST_CUENTAS.filter(c => ['luz', 'gas', 'agua'].includes(c.k)).map(c => ({
             label: `${c.icono} ${c.nombre}`, data: visibles.map(m => valor(m, c.k)),
-            borderColor: c.color, backgroundColor: 'transparent', borderWidth: 2, tension: 0.3, spanGaps: true, pointRadius: 2
+            borderColor: c.color, backgroundColor: 'transparent', borderWidth: 2, tension: 0.3, spanGaps: true, pointRadius: 2, segment
           }));
         } else {
           const datos = visibles.map(m => valor(m, cuenta.k));
-          const validos = datos.filter(v => v !== null);
+          const validos = datos.filter((v, i) => v !== null && !visibles[i].enCurso);
           const alto = Math.max(...validos), bajo = Math.min(...validos);
           const color = (v, base) => v === alto ? '#F43F5E' : v === bajo ? '#10B981' : base;
           datasets = [
-            { label: cuenta.nombre, data: datos, borderColor: cuenta.color, backgroundColor: `${cuenta.color}22`, fill: true, borderWidth: 3, tension: 0.3, spanGaps: true,
+            { label: cuenta.nombre, data: datos, borderColor: cuenta.color, backgroundColor: `${cuenta.color}22`, fill: true, borderWidth: 3, tension: 0.3, spanGaps: true, segment,
               pointRadius: datos.map(v => v === alto || v === bajo ? 6 : 3), pointBackgroundColor: datos.map(v => color(v, cuenta.color)), pointBorderColor: datos.map(v => color(v, cuenta.color)) },
             { label: 'Promedio', data: visibles.map(() => r ? r.promedio : null), borderColor: tick, borderDash: [6, 5], borderWidth: 1.5, pointRadius: 0, fill: false }
           ];
@@ -905,7 +916,9 @@ let currentCardAnalysisFilter = 'all';
           interaction: { mode: 'index', intersect: false },
           scales: {
             y: { beginAtZero: cuenta?.k !== 'hipo', grid: { color: grid }, ticks: { color: tick, callback: (v) => `$${Math.round(v / 1000)}k` } },
-            x: { grid: { display: false }, ticks: { color: tick, autoSkip: true, maxTicksLimit: mobileLayout.matches ? 6 : 14, maxRotation: 0 } }
+            x: { grid: { display: false }, ticks: { color: tick, autoSkip: false, maxRotation: 0,
+              // Se saltan etiquetas contando desde el final, para que el último mes siempre se lea
+              callback(v, i, t) { return (t.length - 1 - i) % Math.ceil(t.length / (mobileLayout.matches ? 6 : 14)) ? null : this.getLabelForValue(v); } } }
           },
           plugins: {
             legend: { position: 'bottom', labels: { color: chartTextColor(), boxWidth: 14, font: { size: 12 } } },

@@ -222,6 +222,12 @@ function getMonthCode(monthLabel) {
       return list.sort((a, b) => orden(a) - orden(b));
     }
 
+    // El mes abierto, solo con lo ya pagado (sin base: el presupuesto de una cuenta impaga no es un gasto)
+    function mesEnCursoHist() {
+      const code = getMonthCode(currentActiveMonth);
+      return { ...extractMonthlyBreakdown({ nombre: currentActiveMonth, code, items: currentAuditItems.map(it => ({ ...it, base: 0 })), gastosDiarios: expenses }), enCurso: true };
+    }
+
     function renderDetailedHistoricalTable() {
       if (typeof renderLugarHistorial === 'function') renderLugarHistorial();
       const tbody = document.getElementById('detailedHistoricalTableBody');
@@ -270,7 +276,7 @@ function getMonthCode(monthLabel) {
       // El mes en curso va primero, con sus cifras de hoy, y no entra en los promedios
       const yaCerrado = months.some(m => m.code === getMonthCode(currentActiveMonth));
       if (!yaCerrado) {
-        const enCurso = extractMonthlyBreakdown({ nombre: currentActiveMonth, code: getMonthCode(currentActiveMonth), items: currentAuditItems, gastosDiarios: expenses });
+        const enCurso = mesEnCursoHist();
         html += fila(enCurso, `${enCurso.code} (en curso)`);
       }
 

@@ -86,8 +86,98 @@
       if (bh) bh.style.width = (total > 0 ? pctH : 50) + '%';
     }
 
+    // Detalle de cada tarjeta de arriba: se abre bajo su fila; tocar de nuevo la misma la cierra
+    let kpiAbierto = null;
+    let kpiFiltro = 'todos';
+    function filtrarKpi(filtro) {
+      kpiFiltro = filtro;
+      mostrarDetalleKpi(kpiAbierto, true);
+    }
+
+    function mostrarDetalleKpi(kpi, mantener = false) {
+      const caja = document.getElementById('kpiDetalle');
+      if (!caja) return;
+      if (!mantener) { kpi = kpiAbierto === kpi ? null : kpi; kpiFiltro = 'todos'; }
+      kpiAbierto = kpi;
+      const tarjetas = [...document.querySelectorAll('.kpi-card[data-kpi]')];
+      tarjetas.forEach(t => t.setAttribute('aria-expanded', String(t.dataset.kpi === kpi)));
+      if (!kpi) { caja.innerHTML = ''; return; }
+      const tarjeta = tarjetas.find(t => t.dataset.kpi === kpi);
+      const scroll = caja.querySelector('.kpi-lista')?.scrollTop || 0;
+      tarjetas.filter(t => t.offsetTop === tarjeta.offsetTop).pop().after(caja);
+
+      const suma = (lista) => lista.reduce((s, g) => s + (Number(g.amount) || 0), 0);
+      const conSigno = (v) => (v < 0 ? '-' : '') + formatCLP(Math.abs(v));
+      const fila = (nombre, monto, nota = '', clase = '') => `<div class="categoria-detalle-fila ${clase}"><span><strong>${escapeHtml(nombre)}</strong>${nota ? `<small>${escapeHtml(nota)}</small>` : ''}</span><strong>${conSigno(monto)}</strong></div>`;
+      const barra = (pct, mal) => `<div class="kpi-barra${mal ? ' mal' : ''}"><span style="width:${Math.max(0, Math.min(100, pct))}%"></span></div>`;
+      const listaGastos = (lista) => `<div class="kpi-lista">${[...lista].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0)).map(g => `
+        <button type="button" class="categoria-detalle-fila kpi-gasto" onclick="openEditExpenseModal(${expenses.indexOf(g)})"><span><strong>${escapeHtml(g.desc || g.category)}</strong><small>${escapeHtml(g.date || '')} · ${escapeHtml(g.payer || '')}</small></span><strong>${formatCLP(g.amount)}</strong></button>`).join('') || '<p class="hist-nota">No hay gastos aquí.</p>'}</div>`;
+      const chips = (opciones) => `<div class="hist-chips">${opciones.map(([k, texto]) => `<button type="button" class="hist-chip${k === kpiFiltro ? ' activa' : ''}" aria-pressed="${k === kpiFiltro}" onclick="filtrarKpi('${k}')">${texto}</button>`).join('')}</div>`;
+
+      const diego = userProfile.diegoSalary || PERFIL_INICIAL.diegoSalary;
+      const sole = userProfile.soledadSalary || PERFIL_INICIAL.soledadSalary;
+      const vistas = {
+        ingresos() {
+          const previo = parseSeguro(localStorage.getItem('db_historial_meses'), []).find(m => m && m.estado === 'Cerrado' && getNextMonthLabel(m.nombre) === currentActiveMonth);
+          const persona = (nombre, monto, antes) => {
+            const dif = monto - (Number(antes) || 0);
+            return fila(nombre, monto, `${Math.round(monto / (diego + sole) * 100)}% del total${antes ? dif ? ` · ${formatCLP(Math.abs(dif))} ${dif > 0 ? 'más' : 'menos'} que el mes pasado` : ' · igual que el mes pasado' : ''}`) + barra(monto / (diego + sole) * 100);
+          };
+          return ['Ingresos del mes', 'Cuánto aporta cada sueldo', persona('Diego', diego, previo?.diegoSal) + persona('Soledad', sole, previo?.soleSal)
+            + `<button type="button" class="btn-secondary kpi-accion" onclick="goToTab('tab-cuentas')">Cambiar sueldos</button>`];
+        },
+        gastos() {
+          const lista = expenses.filter(g => kpiFiltro === 'todos' || isExpenseFijo(g.category, g.desc) === (kpiFiltro === 'fijos'));
+          return ['Gastos del mes', 'Toca un gasto para editarlo', chips([['todos', 'Todos'], ['fijos', 'Fijos'], ['variables', 'Variables']])
+            + `<div class="categoria-detalle-total">${lista.length} ${lista.length === 1 ? 'gasto' : 'gastos'} · <strong>${formatCLP(suma(lista))}</strong></div>` + listaGastos(lista)];
+        },
+        desvio() {
+          const real = {};
+          expenses.forEach(g => { const id = itemIdDeGasto(g) || ''; real[id] = (real[id] || 0) + (Number(g.amount) || 0); });
+          const items = currentAuditItems.filter(it => !esAhorroPropio(it)).map(it => ({ nombre: it.name, meta: Number(it.base) || 0, real: real[it.id] || 0 }));
+          const otros = suma(expenses) - items.reduce((s, it) => s + it.real, 0);
+          if (otros > 0) items.push({ nombre: 'Gastos sin cuenta en el presupuesto', meta: 0, real: otros });
+          const lista = items.filter(it => (it.meta || it.real) && (kpiFiltro === 'todos' || (kpiFiltro === 'pasadas' ? it.real > it.meta : it.real < it.meta)))
+            .sort((a, b) => kpiFiltro === 'quedan' ? (b.meta - b.real) - (a.meta - a.real) : (b.real - b.meta) - (a.real - a.meta));
+          return ['Presupuesto por cuenta', 'Lo gastado contra la meta de cada una', chips([['todos', 'Todas'], ['pasadas', 'Pasadas'], ['quedan', 'Por gastar']])
+            + `<div class="kpi-lista">${lista.map(it => fila(it.nombre, it.real, `de ${formatCLP(it.meta)} · ${it.real > it.meta ? `pasada por ${formatCLP(it.real - it.meta)}` : it.real < it.meta ? `quedan ${formatCLP(it.meta - it.real)}` : 'justo en la meta'}`)
+              + barra(it.meta ? it.real / it.meta * 100 : 100, it.real > it.meta)).join('') || '<p class="hist-nota">Ninguna cuenta por ahora.</p>'}</div>`];
+        },
+        superavit() {
+          const hoy = new Date();
+          const p = proyeccionFinDeMes(hoy);
+          if (!p) return ['Superávit del mes', 'Ingresos menos gastos registrados', fila('Ingresos', diego + sole) + fila('Gastado', -suma(expenses)) + fila('Queda', diego + sole - suma(expenses), '', 'kpi-total')];
+          const pendientes = cuentasFijasPendientes(new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0, 23, 59, 59));
+          return ['Lo que quedaría a fin de mes', 'El superávit de hoy aún no descuenta lo que falta por pagar', fila('Ingresos', p.ingresos) + fila('Gastado hasta hoy', -p.gastado)
+            + fila('Cuentas fijas por pagar', -p.fijosPendientes) + fila('Otros gastos que faltan', -(p.proyeccion - p.gastado - p.fijosPendientes), p.mezcla ? 'Estimación gruesa: recién empieza el mes' : 'Estimado con el ritmo diario de gasto')
+            + fila('Quedaría a fin de mes', p.ingresos - p.proyeccion, '', 'kpi-total')
+            + (pendientes.length ? `<div class="categoria-detalle-total">Cuentas fijas por pagar</div><div class="kpi-lista">${pendientes.map(it => fila(it.name, Number(it.base) || 0)).join('')}</div>` : '')];
+        },
+        disponible() {
+          const key = kpi === 'Diego' ? 'fanDiego' : 'chequeraSole';
+          const cfg = CARDS_ANALYSIS_CONFIG.find(c => c.key === key);
+          const gastos = expenses.filter(g => normalizeAccountKey(g.account) === key);
+          const sueldo = cfg.getTotalSalary(), remanente = cfg.getRemanente(), neto = netoTraspasos(key);
+          return [`Disponible de ${kpi}`, cfg.name, (remanente ? fila('Quedó del mes pasado', remanente) : '') + fila('Sueldo', sueldo)
+            + fila('Repartido a otras cuentas', cfg.getBudget() - sueldo, 'Ahorro, bolsillos y pagos de tarjeta') + (neto ? fila('Traspasos', neto) : '') + fila('Gastado', -suma(gastos))
+            + fila('Disponible', getCuentaPrincipalDisponible(kpi), '', 'kpi-total')
+            + `<div class="categoria-detalle-total">${gastos.length} ${gastos.length === 1 ? 'gasto' : 'gastos'} en esta cuenta · toca uno para editarlo</div>` + listaGastos(gastos)];
+        }
+      };
+      const [titulo, nota, cuerpo] = (vistas[kpi] || vistas.disponible)();
+      caja.innerHTML = `
+        <div class="categoria-detalle-cabeza">
+          <div><strong>${escapeHtml(titulo)}</strong><small>${escapeHtml(nota)}</small></div>
+          <button type="button" class="sheet-close" aria-label="Cerrar detalle" onclick="mostrarDetalleKpi('${kpi}')">✕</button>
+        </div>${cuerpo}`;
+      const lista = caja.querySelector('.kpi-lista');
+      if (mantener && lista) lista.scrollTop = scroll;
+      if (!mantener) caja.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
     function renderAnalisisMesActual() {
       renderLugarDiego();
+      if (kpiAbierto) setTimeout(() => mostrarDetalleKpi(kpiAbierto, true));
       // 1. Datos base de ingresos
       const diegoSal = userProfile.diegoSalary || PERFIL_INICIAL.diegoSalary;
       const soleSal = userProfile.soledadSalary || PERFIL_INICIAL.soledadSalary;
@@ -591,7 +681,7 @@
 
       // Register PWA Service Worker con actualización forzada v26
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=97').then((reg) => {
+        navigator.serviceWorker.register('sw.js?v=98').then((reg) => {
           reg.update().catch(() => {});
         }).catch(() => {});
       }

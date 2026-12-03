@@ -23,7 +23,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <!-- Firebase Cloud Sync Engine (REST Directo ultra-rápido sin dependencias pesadas) -->
-  <link rel="stylesheet" href="css/app.css?v=97">
+  <link rel="stylesheet" href="css/app.css?v=98">
   <script>
     // Carga estable (v83): sin restaurar el desplazamiento al recargar (dejaba la página 22-34 px más abajo, con la cabecera cortada)
     // y el contenido espera a que la app lo dibuje; a los 3 s se muestra pase lo que pase.
@@ -663,7 +663,7 @@
       <!-- SCORECARDS KPIS DEL MES ACTUAL -->
       <div class="kpi-grid" style="margin-bottom:1.5rem;">
         <!-- KPI 1: Ingresos -->
-        <div class="kpi-card blue">
+        <div class="kpi-card blue" data-kpi="ingresos" role="button" tabindex="0" aria-expanded="false" aria-controls="kpiDetalle" onclick="mostrarDetalleKpi('ingresos')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
           <div class="kpi-header">
             <span>Ingresos Familiares del Mes</span>
             <span class="kpi-arrow-btn">💰</span>
@@ -673,7 +673,7 @@
         </div>
 
         <!-- KPI 2: Gastos Totales -->
-        <div class="kpi-card rose">
+        <div class="kpi-card rose" data-kpi="gastos" role="button" tabindex="0" aria-expanded="false" aria-controls="kpiDetalle" onclick="mostrarDetalleKpi('gastos')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
           <div class="kpi-header">
             <span>Total Gastos Auditados Mes</span>
             <span class="kpi-arrow-btn">💸</span>
@@ -683,7 +683,7 @@
         </div>
 
         <!-- KPI 3: Desvío vs Meta -->
-        <div class="kpi-card amber">
+        <div class="kpi-card amber" data-kpi="desvio" role="button" tabindex="0" aria-expanded="false" aria-controls="kpiDetalle" onclick="mostrarDetalleKpi('desvio')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
           <div class="kpi-header">
             <span>Desvío vs Presupuesto Meta</span>
             <span class="kpi-arrow-btn" id="kpiMesDesvioIcon">⚖️</span>
@@ -693,7 +693,7 @@
         </div>
 
         <!-- KPI 4: Superávit / Oxígeno Libre -->
-        <div class="kpi-card emerald">
+        <div class="kpi-card emerald" data-kpi="superavit" role="button" tabindex="0" aria-expanded="false" aria-controls="kpiDetalle" onclick="mostrarDetalleKpi('superavit')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
           <div class="kpi-header">
             <span>Superávit según Gastos</span>
             <span class="kpi-arrow-btn">💎</span>
@@ -701,17 +701,18 @@
           <div class="kpi-value" id="kpiMesSuperavit">$747.036</div>
           <div class="kpi-sub" id="kpiMesSuperavitSub">33.8% de capacidad de ahorro libre</div>
         </div>
-        <div class="kpi-card amber">
+        <div class="kpi-card amber" data-kpi="Diego" role="button" tabindex="0" aria-expanded="false" aria-controls="kpiDetalle" onclick="mostrarDetalleKpi('Diego')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
           <div class="kpi-header"><span>Disponible Diego</span><span class="kpi-arrow-btn">🛡️</span></div>
           <div class="kpi-value" id="dashKpiOxigenoDiego">$151.426</div>
           <div class="kpi-sub" id="dashKpiOxigenoDiegoSub">Fondos de <span class="nombre-cuenta-diego">Cuenta Fan</span> menos gastos registrados</div>
         </div>
 
-        <div class="kpi-card purple">
+        <div class="kpi-card purple" data-kpi="Soledad" role="button" tabindex="0" aria-expanded="false" aria-controls="kpiDetalle" onclick="mostrarDetalleKpi('Soledad')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
           <div class="kpi-header"><span>Disponible Soledad</span><span class="kpi-arrow-btn">🟣</span></div>
           <div class="kpi-value" id="dashKpiMargenSoledad">$678.839</div>
           <div class="kpi-sub" id="dashKpiMargenSoledadSub">Fondos de la Chequera menos gastos registrados</div>
         </div>
+        <div id="kpiDetalle" class="categoria-detalle"></div>
       </div>
 
       <!-- SECCIÓN INFERIOR: DIAGNÓSTICO INTELIGENTE & TOP 5 GASTOS -->
@@ -1662,22 +1663,22 @@
     Hogar Compartido · Diego & Soledad
   </footer>
 
-  <script defer src="js/01-base.js?v=97"></script>
-  <script defer src="js/02-presupuesto.js?v=97"></script>
-  <script defer src="js/03-perfil-cofres.js?v=97"></script>
-  <script defer src="js/04-graficos-inicio.js?v=97"></script>
-  <script defer src="js/05-registro.js?v=97"></script>
-  <script defer src="js/06-checklist.js?v=97"></script>
-  <script defer src="js/07-pwa-enlace.js?v=97"></script>
-  <script defer src="js/08-nube.js?v=97"></script>
-  <script defer src="js/09-gastos.js?v=97"></script>
-  <script defer src="js/10-sueldos.js?v=97"></script>
-  <script defer src="js/11-historial-cierre.js?v=97"></script>
-  <script defer src="js/12-desplegables.js?v=97"></script>
-  <script defer src="js/13-categorias.js?v=97"></script>
-  <script defer src="js/14-tarjetas.js?v=97"></script>
-  <script defer src="js/15-analisis-mes.js?v=97"></script>
-  <script defer src="js/16-traspasos.js?v=97"></script>
+  <script defer src="js/01-base.js?v=98"></script>
+  <script defer src="js/02-presupuesto.js?v=98"></script>
+  <script defer src="js/03-perfil-cofres.js?v=98"></script>
+  <script defer src="js/04-graficos-inicio.js?v=98"></script>
+  <script defer src="js/05-registro.js?v=98"></script>
+  <script defer src="js/06-checklist.js?v=98"></script>
+  <script defer src="js/07-pwa-enlace.js?v=98"></script>
+  <script defer src="js/08-nube.js?v=98"></script>
+  <script defer src="js/09-gastos.js?v=98"></script>
+  <script defer src="js/10-sueldos.js?v=98"></script>
+  <script defer src="js/11-historial-cierre.js?v=98"></script>
+  <script defer src="js/12-desplegables.js?v=98"></script>
+  <script defer src="js/13-categorias.js?v=98"></script>
+  <script defer src="js/14-tarjetas.js?v=98"></script>
+  <script defer src="js/15-analisis-mes.js?v=98"></script>
+  <script defer src="js/16-traspasos.js?v=98"></script>
   <!-- Modal para Agregar Nuevo Ítem -->
   <div id="modalAddItem" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(4px); z-index:2000; align-items:center; justify-content:center; padding:1rem;">
     <div role="dialog" aria-modal="true" aria-labelledby="tituloAddItem" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); max-width:520px; width:100%; padding:1.5rem; box-shadow:var(--shadow-card);">
