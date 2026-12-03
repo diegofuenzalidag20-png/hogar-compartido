@@ -193,6 +193,10 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-03] — Una sola lista de categorías al registrar y al editar (v102)
+- El editor de gastos abría el menú del teléfono y el registro el de la app. Ahora los dos usan el mismo desplegable.
+- Las categorías se editan solo en `#quickCategory` (index.html): el editor las copia cada vez que se abre. Se borraron las listas antiguas escritas en el editor.
+
 ### [2026-12-03] — "Puedes gastar hoy" por cuenta (v101)
 - Decía "Hoy no llevas gastos" porque ignoraba cuentas fijas y pasajes. Ahora muestra todo lo gastado hoy y ayer, e indica qué parte ya estaba apartada.
 - Aparta todo el presupuesto necesario que falta (antes solo fijas, pasajes y servidor). Solo los `GUSTOS` salen de lo libre: una compra del súper ya no deja el día en $0.

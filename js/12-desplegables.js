@@ -246,6 +246,7 @@
     function initAllGlassSelects() {
       const selectIds = [
         'quickCategory', 'quickAccount', 'quickPayer',
+        'editExpCategory', 'editExpAccount', 'editExpPayer', 'editExpLugar',
         'audit-month-select'
       ];
       selectIds.forEach(id => {

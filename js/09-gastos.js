@@ -202,12 +202,11 @@
       const exp = expenses[index];
       document.getElementById('editExpIndex').value = index;
       document.getElementById('editExpDate').value = exp.date || getLocalDateISO();
-      document.getElementById('editExpPayer').value = exp.payer || 'Diego';
       document.getElementById('editExpDesc').value = exp.desc || '';
       document.getElementById('editExpAmount').value = exp.amount || 0;
 
-      // Las mismas opciones que el registro; un valor antiguo que ya no exista se conserva
-      // Mismos grupos y mismo orden que al registrar; una categoría antigua que ya no existe va arriba, aparte
+      // La lista es la del registro (#quickCategory en index.html): se copia cada vez que se abre, no hay otra que mantener.
+      // Un valor antiguo que ya no existe se conserva arriba, aparte
       const copiarOpciones = (desde, hasta, actual, limpiar) => {
         const origen = typeof desde === 'string' ? document.getElementById(desde) : desde, destino = document.getElementById(hasta);
         if (!origen || !destino) return;
@@ -216,7 +215,7 @@
         const todos = [...origen.options].filter(o => o.value).map(valor);
         if (actual && !todos.includes(actual)) {
           const g = document.createElement('optgroup');
-          g.label = 'Categoría actual (ya no está en la lista)';
+          g.label = 'Actual (ya no está en la lista)';
           g.appendChild(new Option(actual, actual));
           destino.appendChild(g);
         }
@@ -230,7 +229,7 @@
         });
         destino.value = actual || destino.options[0]?.value || '';
       };
-      copiarOpciones('quickPayer', 'editExpPayer', exp.payer, false);
+      copiarOpciones('quickPayer', 'editExpPayer', exp.payer || 'Diego', false);
       copiarOpciones(cuentasCompletas(), 'editExpAccount', exp.account, false);
       copiarOpciones('quickCategory', 'editExpCategory', exp.category, true);
       const lugarEl = document.getElementById('editExpLugar');
@@ -238,40 +237,7 @@
       const lugarGrupo = document.getElementById('editExpLugarGroup');
       if (lugarGrupo) lugarGrupo.style.display = exp.payer === 'Diego' ? '' : 'none';
 
-      // Seleccionar Categoría
-      const catEl = document.getElementById('editExpCategory');
-      if (catEl) {
-        let found = false;
-        for (let i = 0; i < catEl.options.length; i++) {
-          if (catEl.options[i].value === exp.category) {
-            catEl.selectedIndex = i;
-            found = true;
-            break;
-          }
-        }
-        if (!found && exp.category) {
-          const opt = new Option(exp.category, exp.category, true, true);
-          catEl.add(opt);
-        }
-      }
-
-      // Seleccionar Cuenta
-      const accEl = document.getElementById('editExpAccount');
-      if (accEl) {
-        let found = false;
-        for (let i = 0; i < accEl.options.length; i++) {
-          if (accEl.options[i].value === exp.account) {
-            accEl.selectedIndex = i;
-            found = true;
-            break;
-          }
-        }
-        if (!found && exp.account) {
-          const opt = new Option(exp.account, exp.account, true, true);
-          accEl.add(opt);
-        }
-      }
-
+      syncAllGlassSelects();
       document.getElementById('modalEditExpense').style.display = 'flex';
     }
 
