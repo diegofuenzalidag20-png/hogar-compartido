@@ -187,7 +187,8 @@
         .filter(it => it.resp === 'Diego' && !flex.has(it.id) && !it.fromQuickBill)
         .reduce((s, it) => s + (Number(it.base) || 0), 0);
       const rem = userProfile.remanentes || {};
-      const remanentes = (rem.fanDiego || 0) + (rem.tenpoDiego || 0) + (rem.machDiego || 0);
+      const extraMp = ingresosExtra('Diego', 'mpDiego'); // lo que entra directo a Mercado Pago es parte del fondo
+      const remanentes = (rem.fanDiego || 0) + (rem.tenpoDiego || 0) + (rem.machDiego || 0) + ingresosExtra('Diego') - extraMp;
       const sueldo = userProfile.diegoSalary || 0;
       let libre = sueldo + remanentes - indispensable - items.reduce((s, r) => s + r.min, 0);
       [...items].reverse().forEach(r => {
@@ -196,7 +197,7 @@
         libre -= extra;
       });
       const falta = Math.max(0, -libre);
-      const fondo = (rem.mpDiego || 0) + (mantenerMp ? items.find(r => r.id === 'item-16')?.ajustado || 0 : 0);
+      const fondo = (rem.mpDiego || 0) + extraMp + (mantenerMp ? items.find(r => r.id === 'item-16')?.ajustado || 0 : 0);
       const desdeFondo = Math.min(falta, fondo);
       const recorte = items.reduce((s, r) => s + r.normal - r.ajustado, 0);
       return { mantenerMp, items, indispensable, remanentes, sueldo, falta, fondo, desdeFondo, conTarjeta: falta - desdeFondo, recorte, sobra: Math.max(0, libre) };
@@ -277,11 +278,11 @@
       }
       const filas = plan.items.map(r => `<tr><td>${r.nombre}</td><td>${formatCLP(r.normal)}</td><td class="${r.ajustado < r.normal ? 'transicion-baja' : ''}">${formatCLP(r.ajustado)}</td></tr>`).join('');
       const puente = plan.falta > 0
-        ? `<p class="transicion-falta">⚠️ Faltan <strong>${formatCLP(plan.falta)}</strong>: paga ${formatCLP(plan.desdeFondo)} con la tarjeta de Mercado Pago a medida que lo necesites (sale del fondo, que tiene ${formatCLP(plan.fondo)}; registra esos gastos con la cuenta Mercado Pago)${plan.conTarjeta > 0 ? ` y ${formatCLP(plan.conTarjeta)} con la tarjeta de crédito BCI, pagándola completa el mes siguiente` : ''}. Si llega plata extra (anexo, aguinaldo), súmala al sueldo de Diego y el plan se recalcula.</p>`
+        ? `<p class="transicion-falta">⚠️ Faltan <strong>${formatCLP(plan.falta)}</strong>: paga ${formatCLP(plan.desdeFondo)} con la tarjeta de Mercado Pago a medida que lo necesites (sale del fondo, que tiene ${formatCLP(plan.fondo)}; registra esos gastos con la cuenta Mercado Pago)${plan.conTarjeta > 0 ? ` y ${formatCLP(plan.conTarjeta)} con la tarjeta de crédito BCI, pagándola completa el mes siguiente` : ''}. Si llega plata extra (anexo, aguinaldo), anótala en Ingresos extra y el plan se recalcula.</p>`
         : plan.recorte === 0 ? `<p class="transicion-nota">✅ El sueldo ya alcanza para el presupuesto normal: puedes volver al normal.</p>` : '';
       caja.innerHTML = `
         <div class="transicion-resumen">
-          <div><span>Sueldo Diego + remanentes</span><strong>${formatCLP(plan.sueldo + plan.remanentes)}</strong></div>
+          <div><span>Sueldo Diego, ingresos extra y remanentes</span><strong>${formatCLP(plan.sueldo + plan.remanentes)}</strong></div>
           <div><span>Indispensable (no se toca)</span><strong>${formatCLP(plan.indispensable)}</strong></div>
           <div><span>Recortado este mes</span><strong>${formatCLP(plan.recorte)}</strong></div>
         </div>

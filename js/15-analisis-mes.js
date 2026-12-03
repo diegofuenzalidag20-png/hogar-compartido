@@ -124,7 +124,8 @@
             return fila(nombre, monto, `${Math.round(monto / (diego + sole) * 100)}% del total${antes ? dif ? ` · ${formatCLP(Math.abs(dif))} ${dif > 0 ? 'más' : 'menos'} que el mes pasado` : ' · igual que el mes pasado' : ''}`) + barra(monto / (diego + sole) * 100);
           };
           return ['Ingresos del mes', 'Cuánto aporta cada sueldo', persona('Diego', diego, previo?.diegoSal) + persona('Soledad', sole, previo?.soleSal)
-            + `<button type="button" class="btn-secondary kpi-accion" onclick="goToTab('tab-cuentas')">Cambiar sueldos</button>`];
+            + traspasos.filter(t => t.from === ORIGEN_INGRESO).map(t => fila(t.desc || ORIGEN_INGRESO, Number(t.amount) || 0, `${t.date} · ${t.to}`)).join('')
+            + `<button type="button" class="btn-secondary kpi-accion" onclick="goToTab('tab-cuentas')">Cambiar sueldos o ingresos extra</button>`];
         },
         gastos() {
           const lista = expenses.filter(g => kpiFiltro === 'todos' || isExpenseFijo(g.category, g.desc) === (kpiFiltro === 'fijos'));
@@ -146,7 +147,7 @@
         superavit() {
           const hoy = new Date();
           const p = proyeccionFinDeMes(hoy);
-          if (!p) return ['Superávit del mes', 'Ingresos menos gastos registrados', fila('Ingresos', diego + sole) + fila('Gastado', -suma(expenses)) + fila('Queda', diego + sole - suma(expenses), '', 'kpi-total')];
+          if (!p) return ['Superávit del mes', 'Ingresos menos gastos registrados', fila('Ingresos', diego + sole + ingresosExtra()) + fila('Gastado', -suma(expenses)) + fila('Queda', diego + sole + ingresosExtra() - suma(expenses), '', 'kpi-total')];
           const pendientes = cuentasFijasPendientes(new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0, 23, 59, 59));
           return ['Lo que quedaría a fin de mes', 'El superávit de hoy aún no descuenta lo que falta por pagar', fila('Ingresos', p.ingresos) + fila('Gastado hasta hoy', -p.gastado)
             + fila('Cuentas fijas por pagar', -p.fijosPendientes) + fila('Otros gastos que faltan', -(p.proyeccion - p.gastado - p.fijosPendientes), p.mezcla ? 'Estimación gruesa: recién empieza el mes' : 'Estimado con el ritmo diario de gasto')
@@ -159,7 +160,7 @@
           const gastos = expenses.filter(g => normalizeAccountKey(g.account) === key);
           const sueldo = cfg.getTotalSalary(), remanente = cfg.getRemanente(), neto = netoTraspasos(key);
           return [`Disponible de ${kpi}`, cfg.name, (remanente ? fila('Quedó del mes pasado', remanente) : '') + fila('Sueldo', sueldo)
-            + fila('Repartido a otras cuentas', cfg.getBudget() - sueldo, 'Ahorro, bolsillos y pagos de tarjeta') + (neto ? fila('Traspasos', neto) : '') + fila('Gastado', -suma(gastos))
+            + fila('Repartido a otras cuentas', cfg.getBudget() - sueldo, 'Ahorro, bolsillos y pagos de tarjeta') + (neto ? fila(ingresosExtra(null, key) ? 'Traspasos e ingresos extra' : 'Traspasos', neto) : '') + fila('Gastado', -suma(gastos))
             + fila('Disponible', getCuentaPrincipalDisponible(kpi), '', 'kpi-total')
             + `<div class="categoria-detalle-total">${gastos.length} ${gastos.length === 1 ? 'gasto' : 'gastos'} en esta cuenta · toca uno para editarlo</div>` + listaGastos(gastos)];
         }
@@ -181,7 +182,8 @@
       // 1. Datos base de ingresos
       const diegoSal = userProfile.diegoSalary || PERFIL_INICIAL.diegoSalary;
       const soleSal = userProfile.soledadSalary || PERFIL_INICIAL.soledadSalary;
-      const totalIng = diegoSal + soleSal;
+      const extraIng = ingresosExtra();
+      const totalIng = diegoSal + soleSal + extraIng;
 
       // 2. Gastos del mes actual calculados DIRECTAMENTE desde la tabla (expenses)
       let totalGastos = 0;
@@ -262,7 +264,7 @@
       const kpiIng = document.getElementById('kpiMesIngresos');
       const kpiIngSub = document.getElementById('kpiMesIngresosSub');
       if (kpiIng) kpiIng.textContent = formatCLP(totalIng);
-      if (kpiIngSub) kpiIngSub.textContent = `Diego: ${formatCLP(diegoSal)} | Soledad: ${formatCLP(soleSal)}`;
+      if (kpiIngSub) kpiIngSub.textContent = `Diego: ${formatCLP(diegoSal)} | Soledad: ${formatCLP(soleSal)}${extraIng ? ` | Extra: ${formatCLP(extraIng)}` : ''}`;
 
       const kpiGas = document.getElementById('kpiMesGastos');
       const kpiGasSub = document.getElementById('kpiMesGastosSub');
@@ -614,12 +616,72 @@
 
       const proyeccion = Math.round(gastado + variableRestante + fijosPendientes);
       const meta = getMetaMensual();
-      const ingresos = (userProfile.diegoSalary || 0) + (userProfile.soledadSalary || 0);
+      const ingresos = (userProfile.diegoSalary || 0) + (userProfile.soledadSalary || 0) + ingresosExtra();
       return { proyeccion, gastado, porDia, restantes, fijosPendientes, meta, ingresos, nivel: proyeccion > ingresos ? 'rojo' : proyeccion > meta ? 'ambar' : 'verde',
         ...(peso < 1 && { mezcla: { variableRestante: Math.round(variableRestante), presupuestoVariable } }) };
     }
 
+    // ==============================================================
+    // PUEDES GASTAR HOY: lo que hay en las cuentas menos lo que falta pagar, repartido en los días que quedan
+    // ==============================================================
+    const CUENTAS_AHORRO = ['mpDiego', 'mpSoledad', 'reservaSole'];
+    // Variables que no se pueden dejar de pagar: se apartan igual que una cuenta fija (pasajes a Huasco, servidor)
+    const GASTO_RESERVADO = ['item-11', 'item-34'];
+
+    function saldoCuenta(cfg) {
+      if (cfg.key === 'machDiego') return getMachSemanal().disponible;
+      const gastado = expenses.reduce((s, g) => normalizeAccountKey(g.account) === cfg.key ? s + (Number(g.amount) || 0) : s, 0);
+      return cfg.getRemanente() + cfg.getBudget() + netoTraspasos(cfg.key) - gastado;
+    }
+
+    // null si el mes activo ya terminó y falta cerrarlo
+    function puedesGastarHoy(hoy = new Date()) {
+      const [nombreMes, anioMes] = String(currentActiveMonth).trim().split(/\s+/);
+      const mes = monthNamesList.findIndex(m => m.toLowerCase() === String(nombreMes).toLowerCase());
+      const anio = parseInt(anioMes, 10);
+      const dias = Math.round((new Date(anio, mes + 1, 0) - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 864e5) + 1;
+      if (mes < 0 || !(dias >= 1)) return null;
+      const hoyISO = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+      const fijas = cuentasFijasPendientes(new Date(anio, mes + 1, 0, 23, 59, 59));
+      return ['Diego', 'Soledad'].map(owner => {
+        // En modo transición el fondo de Mercado Pago es parte del plan para llegar a fin de mes
+        const usaFondo = owner === 'Diego' && !!userProfile.modoTransicion?.activo;
+        const cuentas = CARDS_ANALYSIS_CONFIG.filter(c => c.owner === owner && !c.esCredito && (!c.soloSi || c.soloSi()) && (!CUENTAS_AHORRO.includes(c.key) || (usaFondo && c.key === 'mpDiego')));
+        const saldo = cuentas.reduce((s, c) => s + saldoCuenta(c), 0);
+        const fondo = usaFondo ? saldoCuenta(cuentas.find(c => c.key === 'mpDiego')) : 0;
+        // La cuota Smart Visa planificada ya está descontada de la Chequera
+        const porPagar = fijas.filter(it => it.resp === owner).reduce((s, it) => s + Math.max(0, (Number(it.base) || 0) - (it.id === 'item-23' ? getSmartReservaChequera() : 0)), 0)
+          + currentAuditItems.filter(it => it.resp === owner && GASTO_RESERVADO.includes(it.id)).reduce((s, it) => s + Math.max(0, (Number(it.base) || 0) - (Number(it.actual) || 0)), 0);
+        const libre = saldo - porPagar;
+        const claves = new Set(cuentas.map(c => c.key));
+        const gastadoHoy = expenses.filter(g => g.date === hoyISO && claves.has(normalizeAccountKey(g.account)) && !isExpenseFijo(g.category, g.desc) && !GASTO_RESERVADO.includes(itemIdDeGasto(g)))
+          .reduce((s, g) => s + (Number(g.amount) || 0), 0);
+        // Lo gastado hoy baja el monto de hoy peso por peso; lo que sobre o falte se reparte en los días siguientes
+        return { owner, saldo, fondo, porPagar, libre, dias, gastadoHoy, hoy: (libre + gastadoHoy) / dias - gastadoHoy, manana: dias > 1 ? libre / (dias - 1) : 0 };
+      });
+    }
+
+    function renderPuedesGastar(hoy = new Date()) {
+      const caja = document.getElementById('puedesGastar');
+      if (!caja) return;
+      const datos = puedesGastarHoy(hoy);
+      caja.hidden = !datos;
+      if (!datos) return;
+      const redondo = (v) => formatCLP(Math.max(0, Math.floor(v / 100) * 100));
+      document.getElementById('puedesGastarMontos').innerHTML = datos.map(d => `
+        <div class="gasta-persona" data-persona="${d.owner}">
+          <small>${d.owner}</small><strong class="${d.hoy >= 100 ? '' : 'gasta-cero'}">${redondo(d.hoy)}</strong>
+          <small>${d.libre <= 0 ? `Faltan ${formatCLP(-d.libre)} para lo que queda por pagar` : d.hoy < 100 ? `Ya usaste lo de hoy. Mañana: ${redondo(d.manana)}` : d.gastadoHoy ? `Hoy llevas ${formatCLP(d.gastadoHoy)}` : 'Hoy no llevas gastos'}</small>
+        </div>`).join('');
+      const fila = (t, v) => `<div class="meta-real-fila"><span>${t}</span><strong>${v < 0 ? '-' : ''}${formatCLP(Math.abs(v))}</strong></div>`;
+      document.getElementById('puedesGastarCalculo').innerHTML = datos.map(d => `<p class="gasta-titulo">${d.owner}</p>`
+        + fila('En sus cuentas', d.saldo - d.fondo) + (d.fondo ? fila('Fondo de Mercado Pago (modo transición)', d.fondo) : '') + fila('Falta por pagar', -d.porPagar)
+        + fila(`Libre para ${d.dias} ${d.dias === 1 ? 'día' : 'días'}`, d.libre)).join('')
+        + '<p class="hist-nota">Falta por pagar: cuentas fijas, pasajes a Huasco y servidor. El súper, la comida fuera y los gustos salen de lo libre.</p>';
+    }
+
     function renderProyeccionMes(hoy = new Date()) {
+      renderPuedesGastar(hoy);
       const caja = document.getElementById('proyeccionMes');
       if (!caja) return;
       const p = proyeccionFinDeMes(hoy);
@@ -681,7 +743,7 @@
 
       // Register PWA Service Worker con actualización forzada v26
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=99').then((reg) => {
+        navigator.serviceWorker.register('sw.js?v=100').then((reg) => {
           reg.update().catch(() => {});
         }).catch(() => {});
       }

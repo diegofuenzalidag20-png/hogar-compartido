@@ -135,7 +135,7 @@
 
       // Update Audit KPIs
       const netDiff = totalReal - totalBase;
-      const householdIncome = userProfile.diegoSalary + userProfile.soledadSalary;
+      const householdIncome = userProfile.diegoSalary + userProfile.soledadSalary + ingresosExtra();
       const superavitReal = householdIncome - gastoRealDelMes();
 
       document.getElementById('audit-kpi-base').textContent = formatCLP(totalBase);
@@ -235,7 +235,7 @@
       });
 
       const netDiff = totalReal - totalBase;
-      const superavit = (userProfile.diegoSalary + userProfile.soledadSalary) - gastoRealDelMes();
+      const superavit = userProfile.diegoSalary + userProfile.soledadSalary + ingresosExtra() - gastoRealDelMes();
 
       let text = `📊 *CIERRE MENSUAL — HOGAR DIEGO & SOLEDAD*\n`;
       text += `🗓️ *Periodo:* ${month}\n\n`;

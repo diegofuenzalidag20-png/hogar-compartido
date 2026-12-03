@@ -19,7 +19,7 @@
 
     function llenarSelectsTraspaso() {
       const grupos = cuentasParaTraspaso();
-      ['trasDesde', 'trasHacia'].forEach(id => {
+      ['trasDesde', 'trasHacia', 'extraCuenta'].forEach(id => {
         const sel = document.getElementById(id);
         if (!sel) return;
         const previo = sel.value;
@@ -35,12 +35,25 @@
       const cont = document.getElementById('traspasosLista');
       if (!cont) return;
       if (document.getElementById('trasDesde')?.options.length < 2) llenarSelectsTraspaso();
-      const fecha = document.getElementById('trasFecha');
-      if (fecha && (!fecha.value || fecha.value === fechaTraspasoAuto)) fecha.value = fechaTraspasoAuto = getLocalDateISO();
-      const badge = document.getElementById('traspasosCountBadge');
-      if (badge) badge.textContent = `${traspasos.length} ${traspasos.length === 1 ? 'traspaso' : 'traspasos'}`;
+      const fechas = ['trasFecha', 'extraFecha'].map(id => document.getElementById(id)).filter(f => f && (!f.value || f.value === fechaTraspasoAuto));
+      if (fechas.length) { fechaTraspasoAuto = getLocalDateISO(); fechas.forEach(f => { f.value = fechaTraspasoAuto; }); }
       const orden = [...traspasos].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      cont.innerHTML = orden.length ? orden.map(t => {
+      const propios = orden.filter(t => t.from !== ORIGEN_INGRESO), extras = orden.filter(t => t.from === ORIGEN_INGRESO);
+      const badge = document.getElementById('traspasosCountBadge');
+      if (badge) badge.textContent = `${propios.length} ${propios.length === 1 ? 'traspaso' : 'traspasos'}`;
+      const badgeExtra = document.getElementById('extrasTotalBadge');
+      if (badgeExtra) badgeExtra.textContent = formatCLP(ingresosExtra());
+      const contExtra = document.getElementById('extrasLista');
+      const alTocar = (e) => { const b = e.target.closest('[data-borrar]'); if (b) borrarTraspaso(b.dataset.borrar); };
+      if (contExtra) {
+        contExtra.innerHTML = extras.map(t => `<div class="traspaso-fila">
+          <div class="traspaso-info"><strong>${escapeHtml(t.desc || ORIGEN_INGRESO)}</strong><small>${escapeHtml(t.date || '')} · ${escapeHtml(t.to)}</small></div>
+          <strong class="traspaso-monto">+${formatCLP(t.amount)}</strong>
+          <button type="button" class="traspaso-borrar" data-borrar="${escapeHtml(t.id)}" aria-label="Borrar ingreso extra" title="Borrar ingreso extra">🗑️</button>
+        </div>`).join('') || '<p class="hist-nota">Aún no hay ingresos extra este mes.</p>';
+        contExtra.onclick = alTocar;
+      }
+      cont.innerHTML = propios.length ? propios.map(t => {
         const de = duenoDeCuenta(t.from), a = duenoDeCuenta(t.to);
         const entrePersonas = de && a && de !== a ? ` · de ${de} a ${a}` : '';
         return `<div class="traspaso-fila">
@@ -52,12 +65,13 @@
           <button type="button" class="traspaso-borrar" data-borrar="${escapeHtml(t.id)}" aria-label="Borrar traspaso" title="Borrar traspaso">🗑️</button>
         </div>`;
       }).join('') : '<p class="hist-nota">Aún no hay traspasos este mes.</p>';
-      cont.onclick = (e) => { const b = e.target.closest('[data-borrar]'); if (b) borrarTraspaso(b.dataset.borrar); };
+      cont.onclick = alTocar;
     }
 
     // Guarda en el teléfono, vuelve a calcular lo que depende de los saldos y sube a la nube igual que un gasto
-    function persistirTraspasos() {
+    function persistirTraspasos(esIngreso = false) {
       localStorage.setItem('family_traspasos', JSON.stringify(traspasos));
+      if (esIngreso && userProfile.modoTransicion?.activo) { aplicarTransicion(); guardarYDibujarTransicion(); }
       syncProfileToInputs();
       programarRender('traspasos', 'presupuesto');
       triggerAutoSyncToCloud(true);
@@ -91,6 +105,29 @@
       showToast(`🔁 ${from} → ${to} · ${formatCLP(amount)}`, { label: 'Deshacer', onClick: () => quitarTraspaso(t.id) });
     }
 
+    function registrarIngresoExtra(e) {
+      if (e) e.preventDefault();
+      if (versionBloqueada) { avisarVersionAntigua(); return; }
+      if (recargarSiOtraCopiaSincronizo()) return;
+      const campo = (id) => document.getElementById(id);
+      const date = campo('extraFecha').value || getLocalDateISO();
+      const to = campo('extraCuenta').value;
+      const amount = parseInt(campo('extraMonto').value, 10);
+      const desc = campo('extraDetalle').value.trim();
+      if (!amount || amount <= 0) { avisar('Por favor ingresa un monto válido, mayor a $0.'); return; }
+      if (!to) { avisar('Elige la cuenta donde entró la plata.'); return; }
+      const firma = [date, ORIGEN_INGRESO, to, amount, desc].join('|');
+      if (firma === ultimoTraspaso.firma && Date.now() - ultimoTraspaso.hora < 2500) return;
+      ultimoTraspaso = { firma, hora: Date.now() };
+      const t = { id: nuevoId('tras'), date, from: ORIGEN_INGRESO, to, amount, autor: duenoDeCuenta(to) };
+      if (desc) t.desc = desc;
+      traspasos.unshift(t);
+      persistirTraspasos(true);
+      ['extraMonto', 'extraDetalle', 'extraCuenta'].forEach(id => { campo(id).value = ''; });
+      campo('extraFecha').value = fechaTraspasoAuto = getLocalDateISO();
+      showToast(`💵 +${formatCLP(amount)} en ${to}`, { label: 'Deshacer', onClick: () => quitarTraspaso(t.id) });
+    }
+
     function limpiarFormularioTraspaso() {
       ['trasMonto', 'trasDetalle', 'trasDesde', 'trasHacia'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       const fecha = document.getElementById('trasFecha');
@@ -98,8 +135,9 @@
     }
 
     function quitarTraspaso(id) {
+      const esIngreso = traspasos.some(t => t.id === id && t.from === ORIGEN_INGRESO);
       traspasos = traspasos.filter(t => t.id !== id);
-      persistirTraspasos();
+      persistirTraspasos(esIngreso);
     }
 
     async function borrarTraspaso(id) {
@@ -107,9 +145,10 @@
       if (recargarSiOtraCopiaSincronizo()) return;
       const t = traspasos.find(x => x.id === id);
       if (!t) return;
-      if (!(await confirmar(`¿Deseas borrar el traspaso de ${formatCLP(t.amount)} de ${t.from} a ${t.to}? Los saldos de las dos cuentas vuelven a como estaban.`, 'Eliminar'))) return;
+      const esIngreso = t.from === ORIGEN_INGRESO;
+      if (!(await confirmar(esIngreso ? `¿Deseas borrar el ingreso extra de ${formatCLP(t.amount)} en ${t.to}?` : `¿Deseas borrar el traspaso de ${formatCLP(t.amount)} de ${t.from} a ${t.to}? Los saldos de las dos cuentas vuelven a como estaban.`, 'Eliminar'))) return;
       // Mientras la ventana estaba abierta el otro teléfono pudo cambiar la lista
       if (!traspasos.some(x => x.id === id)) return;
       quitarTraspaso(id);
-      showToast('🗑️ Traspaso borrado');
+      showToast(esIngreso ? '🗑️ Ingreso extra borrado' : '🗑️ Traspaso borrado');
     }

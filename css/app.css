@@ -2210,3 +2210,15 @@ html.cargando main { opacity: 0; }
 .kpi-barra span { display: block; height: 100%; border-radius: inherit; background: var(--accent-emerald); }
 .kpi-barra.mal span { background: var(--accent-rose); }
 .kpi-accion { justify-content: center; text-align: center; width: 100%; min-height: 44px; margin-top: 0.5rem; }
+
+/* Puedes gastar hoy (v100) */
+#puedesGastar[hidden] { display: none; }
+.gasta-montos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.gasta-persona { min-width: 0; padding: 0.7rem 0.8rem; border: 1px solid var(--border-glass); border-left: 4px solid var(--accent-diego); border-radius: 12px; background: var(--bg-surface-elevated); }
+.gasta-persona[data-persona="Soledad"] { border-left-color: var(--accent-soledad); }
+.gasta-persona small { display: block; color: var(--text-muted); font-size: 0.78rem; line-height: 1.35; }
+.gasta-persona strong { display: block; margin: 0.1rem 0 0.25rem; color: var(--monto-ok); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.gasta-persona strong.gasta-cero { color: var(--monto-aviso); }
+.gasta-detalle summary { display: flex; align-items: center; min-height: 44px; color: var(--monto-diego); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.gasta-titulo { margin: 0.5rem 0 0.2rem; font-weight: 800; font-size: 0.88rem; }
+.gasta-detalle .hist-nota { margin: 0.6rem 0 0; }

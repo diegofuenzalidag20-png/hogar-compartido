@@ -76,6 +76,7 @@
 
     function saveUserProfile() {
       localStorage.setItem('finanzas_user_profile', JSON.stringify(userProfile));
+      programarRender('proyeccion'); // "Puedes gastar hoy" depende de sueldos y cofres
       triggerAutoSyncToCloud();
     }
 
@@ -190,7 +191,7 @@
       // 6. Actualizar KPIs del Dashboard Resumen
       const dashIngTotal = document.getElementById('dashKpiIngresosTotal');
       const dashIngSub = document.getElementById('dashKpiIngresosSub');
-      if (dashIngTotal) dashIngTotal.textContent = formatCLP(totalSal);
+      if (dashIngTotal) dashIngTotal.textContent = formatCLP(totalSal + ingresosExtra());
       if (dashIngSub) {
         const dPct = totalSal > 0 ? ((diegoSal / totalSal) * 100).toFixed(1) : '50.0';
         const sPct = totalSal > 0 ? (100 - parseFloat(dPct)).toFixed(1) : '50.0';
@@ -201,7 +202,7 @@
       const metaMensual = getMetaMensual();
       const diegoOxigenoEst = getCuentaPrincipalDisponible('Diego');
       const soleMargenEst = getCuentaPrincipalDisponible('Soledad');
-      const superavitEst = totalSal - metaMensual;
+      const superavitEst = totalSal + ingresosExtra() - metaMensual;
       const dashGastos = document.getElementById('dashKpiGastosTotal');
       if (dashGastos) dashGastos.textContent = formatCLP(metaMensual);
       const superavitPct = totalSal > 0 ? ((superavitEst / totalSal) * 100).toFixed(1) : '0';
@@ -278,6 +279,7 @@
       if (elDispMach) elDispMach.textContent = formatCLP(remMach + mach + machPlan.ajuste + netoTraspasos('machDiego') - machPlan.gastado);
       renderMachSemanal(machPlan);
       sincronizarItemMach(machPlan);
+      reflejarEnItem(currentAuditItems.find(it => it.id === 'item-16'), mp, mp);
 
       const elDispMP = document.getElementById('displayTotalAcumuladoMPDiego');
       if (elDispMP) elDispMP.textContent = formatCLP(remMP + mp + netoTraspasos('mpDiego'));

@@ -193,6 +193,11 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-02] — "Puedes gastar hoy" e ingresos extra (v100)
+- Inicio muestra un monto por persona (`puedesGastarHoy`): saldo de sus cuentas sin ahorro, menos cuentas fijas, pasajes y servidor por pagar, repartido en los días que quedan. En modo transición suma el fondo de Mercado Pago de Diego.
+- Ingresos extra (aguinaldo, reembolsos) en Cuentas: se guardan como traspaso desde "Ingreso extra", suman a su cuenta y a los ingresos del mes, y recalculan el modo transición sin tocar el sueldo.
+- El ítem "Fondo Emergencia Mercado Pago" del presupuesto copia siempre el monto del cofre (`reflejarEnItem`).
+
 ### [2026-12-02] — El último gasto subido queda primero (v99)
 - Entre gastos del mismo día el desempate estaba al revés: el recién subido quedaba debajo del anterior. Ahora manda la hora de subida, que va en el id.
 

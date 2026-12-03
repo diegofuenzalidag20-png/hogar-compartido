@@ -66,6 +66,12 @@ let currentCardAnalysisFilter = 'all';
       }, 0);
     }
 
+    // Plata que entra y no es sueldo (aguinaldo, reembolso): se guarda como un traspaso desde fuera, así sube el saldo de su cuenta
+    const ORIGEN_INGRESO = 'Ingreso extra';
+    function ingresosExtra(owner, key) {
+      return traspasos.reduce((s, t) => t.from === ORIGEN_INGRESO && (!owner || duenoDeCuenta(t.to) === owner) && (!key || normalizeAccountKey(t.to) === key) ? s + (Number(t.amount) || 0) : s, 0);
+    }
+
     function getCuentaPrincipalDisponible(owner) {
       const key = owner === 'Diego' ? 'fanDiego' : 'chequeraSole';
       const cfg = CARDS_ANALYSIS_CONFIG.find(c => c.key === key);
@@ -197,14 +203,19 @@ let currentCardAnalysisFilter = 'all';
 
     function sincronizarItemMach(plan) {
       const item = currentAuditItems.find(it => it.id === 'item-15' || it.name.includes('Bolsillo Mach'));
-      if (!item || (item.base === plan.totalMes && item.actual === plan.liberado)) return;
-      item.base = plan.totalMes;
-      item.actual = plan.liberado;
-      item.name = 'Bolsillo Mach (semanal)';
+      if (reflejarEnItem(item, plan.totalMes, plan.liberado)) item.name = 'Bolsillo Mach (semanal)';
+    }
+
+    // Ítems que copian un cofre (Mach, Mercado Pago): si quedaron distintos, manda el cofre
+    function reflejarEnItem(item, base, actual) {
+      if (!item || (item.base === base && item.actual === actual)) return false;
+      item.base = base;
+      item.actual = actual;
       const code = getMonthCode(currentActiveMonth);
       if (document.getElementById('audit-month-select')?.value === code) {
         localStorage.setItem(`audit_${code}`, JSON.stringify(currentAuditItems));
       }
+      return true;
     }
 
     function renderMachSemanal(plan) {
@@ -524,7 +535,7 @@ let currentCardAnalysisFilter = 'all';
         const cardIsOverspent = isOverspent;
 
         // Subtítulo de transferencia interna
-        const traspasoHtml = traspasoNeto ? `<span>•</span> <span>🔁 Traspasos: ${traspasoNeto > 0 ? '+' : '-'}${formatCLP(Math.abs(traspasoNeto))}</span>` : '';
+        const traspasoHtml = traspasoNeto ? `<span>•</span> <span>🔁 Traspasos${ingresosExtra(null, cfg.key) ? ' e ingresos extra' : ''}: ${traspasoNeto > 0 ? '+' : '-'}${formatCLP(Math.abs(traspasoNeto))}</span>` : '';
         let transferHtml = '';
         if (cfg.isPrimary) {
           const sal = cfg.getTotalSalary();

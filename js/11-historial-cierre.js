@@ -887,7 +887,7 @@ function getMonthCode(monthLabel) {
       if (!mes || mes.estado === 'Cerrado' || !matchMonth(mes, currentActiveMonth)) return mes;
       mes.diegoSal = userProfile.diegoSalary;
       mes.soleSal = userProfile.soledadSalary;
-      mes.totalIng = mes.diegoSal + mes.soleSal;
+      mes.totalIng = mes.diegoSal + mes.soleSal + ingresosExtra();
       mes.gastosHogar = currentAuditItems.filter(isHouseholdBill).reduce((acc, it) => acc + (it.actual || it.base || 0), 0);
       mes.superavit = mes.totalIng - gastoRealDelMes();
       mes.items = currentAuditItems;
@@ -976,7 +976,7 @@ tr.innerHTML = `
 
       const totalHogar = currentAuditItems.filter(isHouseholdBill).reduce((acc, it) => acc + (it.actual || it.base || 0), 0);
       const fijosDiego = currentAuditItems.filter(it => it.resp === 'Diego').reduce((acc, it) => acc + (it.actual || it.base || 0), 0);
-      const totalIng = (userProfile?.diegoSalary || PERFIL_INICIAL.diegoSalary) + (userProfile?.soledadSalary || PERFIL_INICIAL.soledadSalary);
+      const totalIng = (userProfile?.diegoSalary || PERFIL_INICIAL.diegoSalary) + (userProfile?.soledadSalary || PERFIL_INICIAL.soledadSalary) + ingresosExtra();
       const superavit = totalIng - gastoRealDelMes();
       const code = getMonthCode(mesNombre);
 
@@ -1041,7 +1041,7 @@ tr.innerHTML = `
       const code = getMonthCode(mesNombre);
       const totalHogar = currentAuditItems.filter(isHouseholdBill).reduce((acc, it) => acc + (it.actual || it.base || 0), 0);
       const fijosDiego = currentAuditItems.filter(it => it.resp === 'Diego').reduce((acc, it) => acc + (it.actual || it.base || 0), 0);
-      const totalIng = (userProfile?.diegoSalary || PERFIL_INICIAL.diegoSalary) + (userProfile?.soledadSalary || PERFIL_INICIAL.soledadSalary);
+      const totalIng = (userProfile?.diegoSalary || PERFIL_INICIAL.diegoSalary) + (userProfile?.soledadSalary || PERFIL_INICIAL.soledadSalary) + ingresosExtra();
       const superavit = totalIng - gastoRealDelMes();
 
       const activeRecord = {
@@ -1100,7 +1100,7 @@ tr.innerHTML = `
 
       const next = getNextMonthLabel(currentActiveMonth);
       const totalHogar = currentAuditItems.filter(isHouseholdBill).reduce((acc, it) => acc + (it.actual || it.base || 0), 0);
-      const totalIng = (userProfile?.diegoSalary || 0) + (userProfile?.soledadSalary || 0);
+      const totalIng = (userProfile?.diegoSalary || 0) + (userProfile?.soledadSalary || 0) + ingresosExtra();
 
       if (spanActual) spanActual.textContent = currentActiveMonth;
       if (spanCierre) spanCierre.textContent = currentActiveMonth;
@@ -1495,7 +1495,7 @@ tr.innerHTML = `
           traspasosHtml = `
             <div style="margin-top:1rem;">
               <div style="font-weight:700; font-size:0.9rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                <span>🔁 Traspasos entre cuentas propias (${mes.traspasos.length}):</span>
+                <span>🔁 Traspasos ${mes.traspasos.some(t => t.from === ORIGEN_INGRESO) ? 'e ingresos extra' : 'entre cuentas propias'} (${mes.traspasos.length}):</span>
                 <span style="color:var(--text-muted); font-size:0.8rem;">${formatCLP(totalTraspasos)} · no son gasto</span>
               </div>
               <div style="max-height:180px; overflow-y:auto; border:1px solid var(--border-glass); border-radius:8px; padding:0.5rem; margin-top:0.35rem;">

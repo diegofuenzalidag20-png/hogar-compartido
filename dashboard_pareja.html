@@ -23,7 +23,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <!-- Firebase Cloud Sync Engine (REST Directo ultra-rápido sin dependencias pesadas) -->
-  <link rel="stylesheet" href="css/app.css?v=99">
+  <link rel="stylesheet" href="css/app.css?v=100">
   <script>
     // Carga estable (v83): sin restaurar el desplazamiento al recargar (dejaba la página 22-34 px más abajo, con la cabecera cortada)
     // y el contenido espera a que la app lo dibuje; a los 3 s se muestra pase lo que pase.
@@ -152,6 +152,16 @@
         </div>
       </div>
 
+
+      <!-- PUEDES GASTAR HOY: un monto por persona -->
+      <div class="card" id="puedesGastar" hidden>
+        <div class="card-title"><span>💵 Puedes gastar hoy</span></div>
+        <div id="puedesGastarMontos" class="gasta-montos"></div>
+        <details class="gasta-detalle">
+          <summary>Cómo se calcula</summary>
+          <div id="puedesGastarCalculo"></div>
+        </details>
+      </div>
 
       <!-- CAJA DE INGRESO RÁPIDO DE BOLETAS (FORMATO COMPLETO ESTÁNDAR) -->
       <div id="quickBillCard" class="card" style="border: 2px solid rgba(59, 130, 246, 0.5); background: linear-gradient(180deg, var(--bg-surface-elevated), var(--bg-surface)); box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.2);">
@@ -1127,6 +1137,35 @@
         </div>
       </div>
 
+      <!-- INGRESOS EXTRA: plata que no es sueldo -->
+      <div class="card" id="cardIngresosExtra">
+        <div class="card-title">
+          <span>💵 Ingresos extra</span>
+          <span class="badge badge-emerald" id="extrasTotalBadge">$0</span>
+        </div>
+        <div class="card-desc">Aguinaldo, reembolsos o pagos atrasados. Suman a la cuenta donde entraron y a los ingresos del mes, sin cambiar el sueldo.</div>
+        <form id="ingresoExtraForm" class="traspaso-form" onsubmit="registrarIngresoExtra(event)" novalidate>
+          <div class="form-group">
+            <label for="extraFecha">Fecha</label>
+            <input type="date" id="extraFecha">
+          </div>
+          <div class="form-group">
+            <label for="extraMonto">Monto ($ CLP)</label>
+            <input type="number" id="extraMonto" placeholder="Ej: 100000" min="1" step="1" inputmode="numeric">
+          </div>
+          <div class="form-group traspaso-detalle">
+            <label for="extraCuenta">Cuenta donde entró</label>
+            <select id="extraCuenta"></select>
+          </div>
+          <div class="form-group traspaso-detalle">
+            <label for="extraDetalle">Detalle (opcional)</label>
+            <input type="text" id="extraDetalle" placeholder="Ej: Aguinaldo">
+          </div>
+          <button type="submit" class="btn-primary"><span>➕</span> Agregar ingreso</button>
+        </form>
+        <div id="extrasLista" class="traspasos-lista"></div>
+      </div>
+
       <!-- MODO TRANSICIÓN: meses con sueldo bajo de Diego -->
       <div class="card" id="cardModoTransicion">
         <div class="card-title" style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
@@ -1663,22 +1702,22 @@
     Hogar Compartido · Diego & Soledad
   </footer>
 
-  <script defer src="js/01-base.js?v=99"></script>
-  <script defer src="js/02-presupuesto.js?v=99"></script>
-  <script defer src="js/03-perfil-cofres.js?v=99"></script>
-  <script defer src="js/04-graficos-inicio.js?v=99"></script>
-  <script defer src="js/05-registro.js?v=99"></script>
-  <script defer src="js/06-checklist.js?v=99"></script>
-  <script defer src="js/07-pwa-enlace.js?v=99"></script>
-  <script defer src="js/08-nube.js?v=99"></script>
-  <script defer src="js/09-gastos.js?v=99"></script>
-  <script defer src="js/10-sueldos.js?v=99"></script>
-  <script defer src="js/11-historial-cierre.js?v=99"></script>
-  <script defer src="js/12-desplegables.js?v=99"></script>
-  <script defer src="js/13-categorias.js?v=99"></script>
-  <script defer src="js/14-tarjetas.js?v=99"></script>
-  <script defer src="js/15-analisis-mes.js?v=99"></script>
-  <script defer src="js/16-traspasos.js?v=99"></script>
+  <script defer src="js/01-base.js?v=100"></script>
+  <script defer src="js/02-presupuesto.js?v=100"></script>
+  <script defer src="js/03-perfil-cofres.js?v=100"></script>
+  <script defer src="js/04-graficos-inicio.js?v=100"></script>
+  <script defer src="js/05-registro.js?v=100"></script>
+  <script defer src="js/06-checklist.js?v=100"></script>
+  <script defer src="js/07-pwa-enlace.js?v=100"></script>
+  <script defer src="js/08-nube.js?v=100"></script>
+  <script defer src="js/09-gastos.js?v=100"></script>
+  <script defer src="js/10-sueldos.js?v=100"></script>
+  <script defer src="js/11-historial-cierre.js?v=100"></script>
+  <script defer src="js/12-desplegables.js?v=100"></script>
+  <script defer src="js/13-categorias.js?v=100"></script>
+  <script defer src="js/14-tarjetas.js?v=100"></script>
+  <script defer src="js/15-analisis-mes.js?v=100"></script>
+  <script defer src="js/16-traspasos.js?v=100"></script>
   <!-- Modal para Agregar Nuevo Ítem -->
   <div id="modalAddItem" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(4px); z-index:2000; align-items:center; justify-content:center; padding:1rem;">
     <div role="dialog" aria-modal="true" aria-labelledby="tituloAddItem" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-md); max-width:520px; width:100%; padding:1.5rem; box-shadow:var(--shadow-card);">
