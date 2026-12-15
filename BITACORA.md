@@ -193,6 +193,11 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-14] — Cupo internacional en dólares de la tarjeta BCI (v103)
+- La tarjeta BCI tiene dos cupos: $900.000 nacional y US$100 internacional (`estadoBci`). Las compras con "BCI · Tarjeta de crédito en dólares" solo usan el internacional.
+- Al elegir esa cuenta, registro y editor piden el monto en US$ (`usd` en el gasto) y calculan los pesos con el valor del dólar de la tarjeta, editable en Cuentas.
+- El pago internacional en US$ sale de la cuenta principal en pesos (`pagoBciMes`). El cierre de mes arrastra por separado la deuda nacional y la deuda en dólares.
+
 ### [2026-12-03] — Una sola lista de categorías al registrar y al editar (v102)
 - El editor de gastos abría el menú del teléfono y el registro el de la app. Ahora los dos usan el mismo desplegable.
 - Las categorías se editan solo en `#quickCategory` (index.html): el editor las copia cada vez que se abre. Se borraron las listas antiguas escritas en el editor.

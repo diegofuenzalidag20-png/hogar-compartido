@@ -22,7 +22,7 @@
         const tenpoS = userProfile.cofresSoledad?.tenpoBolsillo ?? PERFIL_INICIAL.cofresSoledad.tenpoBolsillo;
         const mpS = userProfile.cofresSoledad?.mpAhorro ?? PERFIL_INICIAL.cofresSoledad.mpAhorro;
         const bancoS = userProfile.cofresSoledad?.bancoReserva ?? PERFIL_INICIAL.cofresSoledad.bancoReserva;
-        const pagoBci = userProfile.tcBciConfig?.pagoMes ?? 0;
+        const pagoBci = pagoBciMes();
         const pagoSmart = userProfile.smartVisaConfig?.pagoCompras ?? 0;
         const totalCofres = fan + tenpoD + mach + mpD + cheq + smart + tenpoS + mpS + bancoS + pagoBci + pagoSmart;
 

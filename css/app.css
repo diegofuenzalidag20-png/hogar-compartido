@@ -2223,3 +2223,7 @@ html.cargando main { opacity: 0; }
 .gasta-detalle summary { display: flex; align-items: center; min-height: 44px; color: var(--monto-diego); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .gasta-titulo { margin: 0.5rem 0 0.2rem; font-weight: 800; font-size: 0.88rem; }
 .gasta-detalle .hist-nota { margin: 0.6rem 0 0; }
+
+/* Cupo internacional BCI (v103) */
+#quickUsdGroup[hidden], #editExpUsdGroup[hidden] { display: none; }
+.campo-ayuda { display: block; margin-top: 0.25rem; color: var(--text-muted); font-size: 0.72rem; }

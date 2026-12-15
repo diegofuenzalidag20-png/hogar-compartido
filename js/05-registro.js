@@ -391,6 +391,7 @@
       sel.dispatchEvent(new Event('change', { bubbles: true }));
       const medio = leerJSON(CLAVE_ULTIMO_MEDIO, {})[quien], cuentas = document.getElementById('quickAccount');
       if (medio && cuentas && [...cuentas.options].some(o => o.value === medio)) cuentas.value = medio;
+      mostrarCampoUsd('quick');
       syncAllGlassSelects();
     }
     function recordarMedioDePago(pagador, cuenta) {
@@ -416,10 +417,27 @@
       (el.closest('.form-group') || el.parentNode).querySelector('.campo-error')?.remove();
     }
 
-    document.addEventListener('input', e => limpiarCampoInvalido(e.target));
+    // Compra con el cupo internacional de la tarjeta BCI: se anota en dólares y los pesos se calculan con el dólar de la tarjeta
+    function mostrarCampoUsd(prefijo) {
+      const intl = esBciInternacional(document.getElementById(`${prefijo}Account`)?.value);
+      const grupo = document.getElementById(`${prefijo}UsdGroup`);
+      if (grupo) grupo.hidden = !intl;
+      if (!intl && document.getElementById(`${prefijo}Usd`)) document.getElementById(`${prefijo}Usd`).value = '';
+    }
+
+    document.addEventListener('input', e => {
+      limpiarCampoInvalido(e.target);
+      const id = e.target?.id;
+      if (id === 'quickUsd' || id === 'editExpUsd') {
+        const usd = leerDecimal(id, 0);
+        if (usd > 0) document.getElementById(id.replace('Usd', 'Amount')).value = Math.round(usd * dolarBci());
+      }
+    });
     document.addEventListener('change', e => {
       limpiarCampoInvalido(e.target);
       if (e.target && e.target.id === 'quickPayer') filtrarCuentasPorPagador();
+      if (e.target && (e.target.id === 'quickAccount' || e.target.id === 'quickPayer')) mostrarCampoUsd('quick');
+      if (e.target && e.target.id === 'editExpAccount') mostrarCampoUsd('editExp');
       if (e.target && (e.target.id === 'quickPayer' || e.target.id === 'quickCategory')) actualizarSelectorLugar(e);
       if (e.target && e.target.id === 'editExpPayer') {
         const g = document.getElementById('editExpLugarGroup');
@@ -511,6 +529,8 @@
         auditBefore: auditBefore
       };
       if (lugar) newExp.lugar = lugar;
+      const usd = esBciInternacional(account) ? leerDecimal('quickUsd', 0) : 0;
+      if (usd > 0) newExp.usd = usd;
       recordarMedioDePago(payer, account);
       expenses.unshift(newExp);
       anotarEnDiario(newExp);
@@ -576,6 +596,7 @@
         if (typeof elAcc._syncGlassDisplay === 'function') elAcc._syncGlassDisplay();
       }
 
+      mostrarCampoUsd('quick');
       prellenarPagador();
       syncAllGlassSelects();
       if (elAmt) elAmt.focus();

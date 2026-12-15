@@ -237,6 +237,8 @@
       const lugarGrupo = document.getElementById('editExpLugarGroup');
       if (lugarGrupo) lugarGrupo.style.display = exp.payer === 'Diego' ? '' : 'none';
 
+      document.getElementById('editExpUsd').value = exp.usd || '';
+      mostrarCampoUsd('editExp');
       syncAllGlassSelects();
       document.getElementById('modalEditExpense').style.display = 'flex';
     }
@@ -294,6 +296,8 @@
         account: account,
         lugar: lugar
       };
+      const usd = esBciInternacional(account) ? leerDecimal('editExpUsd', 0) : 0;
+      if (usd > 0) expenses[idx].usd = usd; else delete expenses[idx].usd;
       if (!lugar) delete expenses[idx].lugar;
       if (boletaEditada) {
         boletaEditada.actual = amount;

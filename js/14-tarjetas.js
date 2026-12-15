@@ -91,7 +91,7 @@ let currentCardAnalysisFilter = 'all';
         const ajuste = getMachSemanal().ajuste;
         if (ajuste < 0) usado -= ajuste;
         // El pago de la tarjeta BCI sale de la cuenta principal: es plata del mes ya usada
-        const pagoBci = userProfile.tcBciConfig?.pagoMes ?? 0;
+        const pagoBci = pagoBciMes();
         fondos += pagoBci;
         usado += pagoBci;
       } else {
@@ -103,6 +103,35 @@ let currentCardAnalysisFilter = 'all';
       }
       return { fondos, usado, pct: fondos > 0 ? Math.round(usado / fondos * 100) : 0 };
     }
+
+    // TARJETA BCI: además del cupo nacional en pesos tiene un cupo internacional en dólares (US$100).
+    // Las compras en dólares solo usan el cupo internacional; en el presupuesto cuentan en pesos al dólar de la tarjeta.
+    const DOLAR_INICIAL = 950;
+    function leerDecimal(id, fallback) {
+      const v = parseFloat(String(document.getElementById(id)?.value ?? '').replace(',', '.'));
+      return Number.isNaN(v) ? fallback : v;
+    }
+    const esBciInternacional = (cuenta) => normalizeAccountKey(cuenta) === 'tcBciDiego' && /internacional|us\$|usd|d[oó]lar/i.test(cuenta || '');
+    function dolarBci(c = userProfile.tcBciConfig || {}) {
+      return Number(c.dolar) || DOLAR_INICIAL;
+    }
+    const usdDeGasto = (g) => Number(g.usd) || (Number(g.amount) || 0) / dolarBci();
+    // Lo que sale de la cuenta principal para pagar la tarjeta este mes: pesos más los dólares pagados, en pesos
+    function pagoBciMes(c = userProfile.tcBciConfig || {}) {
+      return (c.pagoMes || 0) + Math.round((c.pagoUsd || 0) * dolarBci(c));
+    }
+
+    function estadoBci(c = userProfile.tcBciConfig || {}) {
+      const compras = expenses.filter(g => normalizeAccountKey(g.account) === 'tcBciDiego');
+      const enUsd = compras.filter(g => esBciInternacional(g.account));
+      const comprasNac = compras.filter(g => !enUsd.includes(g)).reduce((s, g) => s + (Number(g.amount) || 0), 0);
+      const comprasUsd = Math.round(enUsd.reduce((s, g) => s + usdDeGasto(g), 0) * 100) / 100;
+      const cupoNac = c.cupoTotal ?? 900000, cupoUsd = c.cupoUsd ?? 100;
+      const deudaNac = Math.max(0, (c.deudaPrevia || 0) + comprasNac - (c.pagoMes || 0));
+      const deudaUsd = Math.max(0, Math.round(((c.deudaPreviaUsd || 0) + comprasUsd - (c.pagoUsd || 0)) * 100) / 100);
+      return { cupoNac, comprasNac, deudaNac, libreNac: Math.max(0, cupoNac - deudaNac), cupoUsd, comprasUsd, deudaUsd, libreUsd: Math.max(0, Math.round((cupoUsd - deudaUsd) * 100) / 100) };
+    }
+    const formatUSD = (v) => `US$${(Math.round(v * 100) / 100).toLocaleString('es-CL', { maximumFractionDigits: 2 })}`;
 
     function getMetaMensual() {
       return currentAuditItems.filter(it => !esAhorroPropio(it)).reduce((acc, it) => acc + (Number(it.base) || 0), 0);
@@ -165,7 +194,7 @@ let currentCardAnalysisFilter = 'all';
     }
 
     // Mach recibe una transferencia cada lunes desde Cuenta Fan, solo si Fan tenía fondos ese día
-    function getMachSemanal(tenpo = userProfile.cofresDiego?.tenpoHuasco ?? 0, mp = userProfile.cofresDiego?.mpAhorro ?? 0, pagoBci = userProfile.tcBciConfig?.pagoMes ?? 0) {
+    function getMachSemanal(tenpo = userProfile.cofresDiego?.tenpoHuasco ?? 0, mp = userProfile.cofresDiego?.mpAhorro ?? 0, pagoBci = pagoBciMes()) {
       const cfg = userProfile.machSemanal || {};
       const monto = cfg.monto ?? 35000;
       const ajuste = cfg.ajuste ?? 0;
@@ -319,15 +348,15 @@ let currentCardAnalysisFilter = 'all';
       {
         key: 'tcBciDiego',
         name: 'Tarjeta de Crédito BCI',
-        desc: 'Mastercard Platinum · cupo nacional (solo si se usa; hoy todo va por débito)',
+        desc: 'Mastercard Platinum · cupo nacional en pesos y cupo internacional en dólares',
         owner: 'Diego',
         isPrimary: false,
         esCredito: true,
         sourceAccount: 'Cupo BCI',
         getBudget: () => userProfile.tcBciConfig?.cupoTotal ?? 900000,
-        getRemanente: () => userProfile.tcBciConfig?.deudaPrevia ?? 0,
+        getRemanente: () => (userProfile.tcBciConfig?.deudaPrevia ?? 0) + Math.round((userProfile.tcBciConfig?.deudaPreviaUsd ?? 0) * dolarBci()),
         // El pago no es un gasto: sale de la cuenta principal y solo baja la deuda (las compras ya cuentan en su mes)
-        getPago: () => userProfile.tcBciConfig?.pagoMes ?? 0,
+        getPago: () => pagoBciMes(),
         color: '#F43F5E',
         badgeClass: 'badge-rose',
         icon: '💳'
@@ -341,11 +370,11 @@ let currentCardAnalysisFilter = 'all';
         sourceAccount: 'Sueldo Líquido Diego',
         getBudget: () => {
           const sal = userProfile.diegoSalary || PERFIL_INICIAL.diegoSalary;
-          const trans = (userProfile.cofresDiego?.tenpoHuasco ?? PERFIL_INICIAL.cofresDiego.tenpoHuasco) + getMachSemanal().liberado + (userProfile.cofresDiego?.mpAhorro ?? PERFIL_INICIAL.cofresDiego.mpAhorro) + (userProfile.tcBciConfig?.pagoMes ?? 0);
+          const trans = (userProfile.cofresDiego?.tenpoHuasco ?? PERFIL_INICIAL.cofresDiego.tenpoHuasco) + getMachSemanal().liberado + (userProfile.cofresDiego?.mpAhorro ?? PERFIL_INICIAL.cofresDiego.mpAhorro) + pagoBciMes();
           return Math.max(0, sal - trans);
         },
         getTotalSalary: () => userProfile.diegoSalary || PERFIL_INICIAL.diegoSalary,
-        getTotalTransfersOut: () => (userProfile.cofresDiego?.tenpoHuasco ?? PERFIL_INICIAL.cofresDiego.tenpoHuasco) + getMachSemanal().liberado + (userProfile.cofresDiego?.mpAhorro ?? PERFIL_INICIAL.cofresDiego.mpAhorro) + (userProfile.tcBciConfig?.pagoMes ?? 0),
+        getTotalTransfersOut: () => (userProfile.cofresDiego?.tenpoHuasco ?? PERFIL_INICIAL.cofresDiego.tenpoHuasco) + getMachSemanal().liberado + (userProfile.cofresDiego?.mpAhorro ?? PERFIL_INICIAL.cofresDiego.mpAhorro) + pagoBciMes(),
         getRemanente: () => userProfile.remanentes?.fanDiego ?? 0,
         color: '#3B82F6',
         badgeClass: 'badge-blue',
@@ -517,7 +546,8 @@ let currentCardAnalysisFilter = 'all';
         const cardCreditCupo = isCreditCard ? budget : 0;
         const cardCreditDeudaPrevia = isCreditCard ? remanente : 0;
         const cardCreditCuota = isCreditCard ? cfg.getPago() : 0;
-        const cardCreditDeuda = isCreditCard ? Math.max(0, cardCreditDeudaPrevia + totalSpent - cardCreditCuota) : 0;
+        const bci = cfg.key === 'tcBciDiego' ? estadoBci() : null;
+        const cardCreditDeuda = bci ? bci.deudaNac : isCreditCard ? Math.max(0, cardCreditDeudaPrevia + totalSpent - cardCreditCuota) : 0;
         const cardCreditDisponible = isCreditCard ? Math.max(0, cardCreditCupo - cardCreditDeuda) : 0;
 
         // Métricas Tarjetas de Ahorro con Remanente
@@ -595,6 +625,10 @@ let currentCardAnalysisFilter = 'all';
                   <div class="card-metric-label">Cupo Disponible</div>
                   <div class="card-metric-val" style="color:${cardIsOverspent ? 'var(--monto-mal)' : 'var(--monto-ok)'};">${formatCLP(cardCreditDisponible)}</div>
                 </div>
+                ${bci ? `<div class="card-metric-pill">
+                  <div class="card-metric-label">Cupo dólares</div>
+                  <div class="card-metric-val" style="color:${bci.deudaUsd > bci.cupoUsd ? 'var(--monto-mal)' : 'var(--monto-ok)'};">${formatUSD(bci.libreUsd)}</div>
+                </div>` : ''}
               ` : isSavingsCard ? `
                 <div class="card-metric-pill">
                   <div class="card-metric-label">Ahorro Previo</div>

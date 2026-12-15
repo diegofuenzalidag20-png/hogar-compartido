@@ -39,7 +39,11 @@
       tcBciConfig: {
         cupoTotal: 900000,
         deudaPrevia: 0,
-        pagoMes: 0
+        pagoMes: 0,
+        cupoUsd: 100,
+        deudaPreviaUsd: 0,
+        pagoUsd: 0,
+        dolar: 950
       }
     });
     let userProfile = JSON.parse(JSON.stringify(PERFIL_INICIAL));
@@ -155,6 +159,8 @@
 
       const inTcDeuda = document.getElementById('inputTcBciDeudaPrevia');
       if (inTcDeuda) inTcDeuda.value = userProfile.tcBciConfig?.deudaPrevia ?? 0;
+      const bciUsd = { inputTcBciCupoUsd: 'cupoUsd', inputTcBciPagoUsd: 'pagoUsd', inputTcBciDeudaPreviaUsd: 'deudaPreviaUsd', inputTcBciDolar: 'dolar' };
+      Object.entries(bciUsd).forEach(([id, k]) => { const el = document.getElementById(id); if (el) el.value = userProfile.tcBciConfig?.[k] ?? PERFIL_INICIAL.tcBciConfig[k]; });
 
       // 5. Inputs de Cofres Soledad
       const elSoleSmart = document.getElementById('inputCofreSoleSmart');
@@ -239,7 +245,8 @@
       const salary = userProfile.diegoSalary || PERFIL_INICIAL.diegoSalary;
       const tenpo = parseInt(document.getElementById('inputCofreTenpo')?.value, 10) || 0;
       const mp = parseInt(document.getElementById('inputCofreMP')?.value, 10) || 0;
-      const pagoBci = readMoney('inputTcBciPago', userProfile.tcBciConfig?.pagoMes ?? 0);
+      const cfgBci = configBciDesdeCasillas();
+      const pagoBci = pagoBciMes(cfgBci);
       const montoMach = readMoney('inputCofreMach', userProfile.machSemanal?.monto ?? 35000);
       if (montoMach !== (userProfile.machSemanal?.monto ?? 35000)) userProfile.machSemanal = { ...(userProfile.machSemanal || {}), monto: montoMach };
       const machPlan = getMachSemanal(tenpo, mp, pagoBci);
@@ -262,7 +269,7 @@
       userProfile.cofresDiego.tenpoHuasco = tenpo;
       userProfile.cofresDiego.machBolsillo = mach;
       userProfile.cofresDiego.mpAhorro = mp;
-      userProfile.tcBciConfig = { ...userProfile.tcBciConfig, pagoMes: pagoBci };
+      userProfile.tcBciConfig = cfgBci;
 
       userProfile.remanentes = userProfile.remanentes || {};
       userProfile.remanentes.tenpoDiego = remTenpo;
@@ -419,26 +426,32 @@
       actualizarResumenCofres();
     }
 
+    function configBciDesdeCasillas() {
+      const c = userProfile.tcBciConfig || {}, ini = PERFIL_INICIAL.tcBciConfig;
+      return {
+        ...c,
+        cupoTotal: readMoney('inputTcBciCupo', c.cupoTotal ?? ini.cupoTotal),
+        deudaPrevia: readMoney('inputTcBciDeudaPrevia', c.deudaPrevia ?? 0),
+        pagoMes: readMoney('inputTcBciPago', c.pagoMes ?? 0),
+        cupoUsd: leerDecimal('inputTcBciCupoUsd', c.cupoUsd ?? ini.cupoUsd),
+        deudaPreviaUsd: leerDecimal('inputTcBciDeudaPreviaUsd', c.deudaPreviaUsd ?? 0),
+        pagoUsd: leerDecimal('inputTcBciPagoUsd', c.pagoUsd ?? 0),
+        dolar: leerDecimal('inputTcBciDolar', 0) || dolarBci(c)
+      };
+    }
+
     // CÁLCULO Y CONTROL EN TIEMPO REAL: TARJETA DE CRÉDITO BCI (DIEGO)
     // Las compras ya son gasto del mes en que se hacen; el pago no es gasto: sale de la cuenta principal y baja la deuda
     function updateTcBciDisplay() {
-      const cupo = readMoney('inputTcBciCupo', userProfile.tcBciConfig?.cupoTotal ?? PERFIL_INICIAL.tcBciConfig.cupoTotal);
-      const pago = readMoney('inputTcBciPago', userProfile.tcBciConfig?.pagoMes ?? 0);
-      const deudaPrevia = readMoney('inputTcBciDeudaPrevia', userProfile.tcBciConfig?.deudaPrevia ?? 0);
-      const comprasMes = expenses.reduce((acc, e) => normalizeAccountKey(e.account) === 'tcBciDiego' ? acc + (Number(e.amount) || 0) : acc, 0);
-      const deudaActual = Math.max(0, deudaPrevia + comprasMes - pago);
-      const cupoDisponible = Math.max(0, cupo - deudaActual);
-
-      userProfile.tcBciConfig = { cupoTotal: cupo, deudaPrevia, pagoMes: pago };
-
-      const elCompras = document.getElementById('displayTcBciGastosMes');
-      if (elCompras) elCompras.textContent = formatCLP(comprasMes);
-
-      const elDeuda = document.getElementById('displayTcBciDeudaActual');
-      if (elDeuda) elDeuda.textContent = formatCLP(deudaActual);
-
-      const elCupoDisp = document.getElementById('displayTcBciCupoDisponible');
-      if (elCupoDisp) elCupoDisp.textContent = formatCLP(cupoDisponible);
+      userProfile.tcBciConfig = configBciDesdeCasillas();
+      const b = estadoBci();
+      const poner = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      poner('displayTcBciGastosMes', formatCLP(b.comprasNac));
+      poner('displayTcBciDeudaActual', formatCLP(b.deudaNac));
+      poner('displayTcBciCupoDisponible', formatCLP(b.libreNac));
+      poner('displayTcBciGastosUsd', formatUSD(b.comprasUsd));
+      poner('displayTcBciDeudaUsd', formatUSD(b.deudaUsd));
+      poner('displayTcBciCupoUsd', formatUSD(b.libreUsd));
 
       localStorage.setItem('finanzas_user_profile', JSON.stringify(userProfile));
       actualizarResumenCofres();
@@ -475,7 +488,8 @@
       const salary = userProfile.diegoSalary || PERFIL_INICIAL.diegoSalary;
       const tenpo = readMoney('inputCofreTenpo', userProfile.cofresDiego?.tenpoHuasco ?? 0);
       const mp = readMoney('inputCofreMP', userProfile.cofresDiego?.mpAhorro ?? 0);
-      const pagoBci = readMoney('inputTcBciPago', userProfile.tcBciConfig?.pagoMes ?? 0);
+      const cfgBci = configBciDesdeCasillas();
+      const pagoBci = pagoBciMes(cfgBci);
       const montoMach = readMoney('inputCofreMach', userProfile.machSemanal?.monto ?? 35000);
       if (montoMach !== (userProfile.machSemanal?.monto ?? 35000)) userProfile.machSemanal = { ...(userProfile.machSemanal || {}), monto: montoMach };
       const mach = getMachSemanal(tenpo, mp, pagoBci).liberado;
@@ -487,11 +501,7 @@
       const remanenteFan = readMoney('inputRemanenteFanDiego', userProfile.remanentes?.fanDiego ?? 0);
 
       userProfile.cofresDiego = { fanFijos: fan, tenpoHuasco: tenpo, machBolsillo: mach, mpAhorro: mp };
-      userProfile.tcBciConfig = {
-        cupoTotal: readMoney('inputTcBciCupo', userProfile.tcBciConfig?.cupoTotal ?? PERFIL_INICIAL.tcBciConfig.cupoTotal),
-        deudaPrevia: readMoney('inputTcBciDeudaPrevia', userProfile.tcBciConfig?.deudaPrevia ?? 0),
-        pagoMes: pagoBci
-      };
+      userProfile.tcBciConfig = cfgBci;
       userProfile.remanentes = userProfile.remanentes || {};
       userProfile.remanentes.tenpoDiego = remanenteTenpo;
       userProfile.remanentes.machDiego = remanenteMach;
@@ -574,7 +584,7 @@
         const tenpoS = userProfile.cofresSoledad?.tenpoBolsillo ?? PERFIL_INICIAL.cofresSoledad.tenpoBolsillo;
         const mpS = userProfile.cofresSoledad?.mpAhorro ?? PERFIL_INICIAL.cofresSoledad.mpAhorro;
         const bancoS = userProfile.cofresSoledad?.bancoReserva ?? PERFIL_INICIAL.cofresSoledad.bancoReserva;
-        const pagoBci = userProfile.tcBciConfig?.pagoMes ?? 0;
+        const pagoBci = pagoBciMes();
         const pagoSmart = userProfile.smartVisaConfig?.pagoCompras ?? 0;
 
         chartCofres.data.datasets[0].data = [fan, tenpoD, mach, mpD, cheq, smart, tenpoS, mpS, bancoS, pagoBci, pagoSmart];

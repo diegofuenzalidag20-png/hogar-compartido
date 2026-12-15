@@ -1235,7 +1235,8 @@ tr.innerHTML = `
         const deudaRestanteSmart = Math.max(0, deudaAnteriorSmart + comprasSmartMes - cuotaSmart - pagoComprasSmart);
 
         // Tarjeta de crédito BCI: la deuda anterior más las compras del mes, menos lo pagado, pasa al siguiente mes
-        const deudaRestanteBci = Math.max(0, (userProfile.tcBciConfig?.deudaPrevia || 0) + (spentByAcc['tcBciDiego'] || 0) - (userProfile.tcBciConfig?.pagoMes || 0));
+        // El cupo nacional y el internacional (dólares) arrastran su deuda por separado
+        const bci = estadoBci();
 
         // Asignar los saldos sobrantes como Remanente Mes Pasado del NUEVO mes
         userProfile.remanentes = {
@@ -1260,9 +1261,12 @@ tr.innerHTML = `
 
         // El pago de la tarjeta BCI vale solo para el estado de cuenta que se cierra: el siguiente parte en $0
         userProfile.tcBciConfig = {
+          ...userProfile.tcBciConfig,
           cupoTotal: userProfile.tcBciConfig?.cupoTotal ?? PERFIL_INICIAL.tcBciConfig.cupoTotal,
-          deudaPrevia: deudaRestanteBci,
-          pagoMes: 0
+          deudaPrevia: bci.deudaNac,
+          pagoMes: 0,
+          deudaPreviaUsd: bci.deudaUsd,
+          pagoUsd: 0
         };
 
         // El ajuste y las excepciones valen solo para el mes que se cierra

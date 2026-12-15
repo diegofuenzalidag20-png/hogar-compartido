@@ -72,9 +72,9 @@ assert.deepEqual(items.map((i) => i.base), [0, 5000, 20000]);
 assert.equal(items[0].fromQuickBill, true);
 
 // Mach: cada lunes se transfiere solo si Cuenta Fan tenía fondos
-const mach = (salario, gastos, cfg = {}, rem = 22725, pagoBci = 0, traspasos = []) => new Function('expenses', 'userProfile', 'currentActiveMonth', 'getLocalDateISO', 'traspasos',
-  `${fn('textoRegla')}\n${fn('normalizeAccountKey')}\n${fn('netoTraspasos')}\n${fn('getMachSemanal')}\nconst bciEsPrincipal = () => false;\nreturn getMachSemanal();`)(
-  gastos, { diegoSalary: salario, cofresDiego: { tenpoHuasco: 0, mpAhorro: 0 }, remanentes: { machDiego: rem }, machSemanal: cfg, tcBciConfig: { pagoMes: pagoBci } }, 'Noviembre 2026', () => '2026-11-09', traspasos,
+const mach = (salario, gastos, cfg = {}, rem = 22725, pagoBci = 0, traspasos = [], pagoUsd = 0) => new Function('expenses', 'userProfile', 'currentActiveMonth', 'getLocalDateISO', 'traspasos',
+  `${fn('textoRegla')}\n${fn('normalizeAccountKey')}\n${fn('netoTraspasos')}\nconst DOLAR_INICIAL = 950;\n${fn('dolarBci')}\n${fn('pagoBciMes')}\n${fn('getMachSemanal')}\nconst bciEsPrincipal = () => false;\nreturn getMachSemanal();`)(
+  gastos, { diegoSalary: salario, cofresDiego: { tenpoHuasco: 0, mpAhorro: 0 }, remanentes: { machDiego: rem }, machSemanal: cfg, tcBciConfig: { pagoMes: pagoBci, pagoUsd, dolar: 1000 } }, 'Noviembre 2026', () => '2026-11-09', traspasos,
 );
 const fan = (date, amount) => ({ account: 'Cuenta Fan', date, amount });
 const normal = mach(1000000, []);
@@ -84,6 +84,8 @@ assert.equal(normal.porLiberar, 105000);
 assert.equal(normal.proximo.fecha, '2026-11-16');
 assert.equal(normal.disponible, 92725);
 const sinFondos = mach(500000, [fan('2026-11-05', 480000)]);
+// El pago en dólares de la tarjeta BCI también sale de la Cuenta Fan (US$980 a $1.000 deja $20.000, menos que un lunes de Mach)
+assert.equal(mach(1000000, [], {}, 22725, 0, [], 980).liberado, 0);
 assert.equal(sinFondos.liberado, 35000);
 assert.equal(sinFondos.lunes[1].transferido, false);
 assert.equal(mach(500000, [fan('2026-11-05', 480000)], { excepciones: { '2026-11-09': true } }).liberado, 70000);
