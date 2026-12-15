@@ -193,6 +193,10 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-15] — Tarjeta BCI en Análisis con dos anillos (v106)
+- La dona de la tarjeta BCI ya no muestra categorías: el anillo exterior es el cupo en pesos y el interior el cupo en dólares (usado en color, libre en gris; rojo si se pasa del cupo).
+- Las 6 pastillas y las 2 barras se reemplazan por una leyenda corta al lado del gráfico: lo libre y "usaste X de Y (Z%)" por cupo. El desglose por categoría sigue abajo, con puntos neutros.
+
 ### [2026-12-15] — Cupo en dólares en Análisis; categorías Combustible y Suscripciones (v105)
 - El cuadro de la tarjeta BCI en Análisis muestra el cupo internacional: cupo, deuda, disponible y barra de consumo en US$. La fila cerrada también muestra los dólares libres.
 - Nuevas categorías "⛽ Combustible" (grupo Huasco y traslados) y "🔁 Suscripciones (Claude, apps, membresías)" (Personales y suscripciones), con sus columnas en el historial. Nuevo ícono `i-fuel`.

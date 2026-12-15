@@ -496,6 +496,44 @@ let currentCardAnalysisFilter = 'all';
       return normalizeExpenseCategory(item.category, item.desc);
     }
 
+    // Tarjeta BCI en Análisis: dos anillos (afuera pesos, adentro dólares) con su leyenda al lado
+    const ANILLO_NAC = '#3B82F6', ANILLO_USD = '#10B981', ANILLO_MAL = '#F43F5E', ANILLO_LIBRE = 'rgba(148,163,184,0.18)';
+    function anilloBci(deuda, cupo, color) {
+      const usado = Math.min(deuda, cupo);
+      return { data: [usado, Math.max(0, cupo - usado)], backgroundColor: [deuda > cupo ? ANILLO_MAL : color, ANILLO_LIBRE], borderWidth: 0 };
+    }
+    function leyendaAnillosBci(e) {
+      const fila = (nombre, anillo, color, libre, usado, cupo, deuda, total) => {
+        const pct = total > 0 ? Math.round(deuda / total * 100) : 0;
+        const mal = deuda > total;
+        return `<div class="bci-anillo">
+          <div class="bci-anillo-nombre"><span style="background:${mal ? ANILLO_MAL : color};"></span>${nombre} <small>· anillo ${anillo}</small></div>
+          <div class="bci-anillo-libre" style="color:${mal ? 'var(--monto-mal)' : 'var(--monto-ok)'};">${mal ? '⚠️ Sobre el cupo' : `${libre} libres`}</div>
+          <div>usaste ${usado} de ${cupo} (${pct}%)</div>
+        </div>`;
+      };
+      return `<div class="bci-anillos-leyenda">
+        ${fila('Pesos', 'exterior', ANILLO_NAC, formatCLP(e.libreNac), formatCLP(e.deudaNac), formatCLP(e.cupoNac), e.deudaNac, e.cupoNac)}
+        ${fila('Dólares', 'interior', ANILLO_USD, formatUSD(e.libreUsd), formatUSD(e.deudaUsd), formatUSD(e.cupoUsd), e.deudaUsd, e.cupoUsd)}
+      </div>`;
+    }
+    function dibujarAnillosBci(ctx, e, key) {
+      Chart.getChart(ctx.canvas)?.destroy();
+      const nac = { label: 'Pesos', ...anilloBci(e.deudaNac, e.cupoNac, ANILLO_NAC) };
+      const usd = { label: 'Dólares', ...anilloBci(e.deudaUsd, e.cupoUsd, ANILLO_USD) };
+      cardDoughnutCharts[key] = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels: ['Usado', 'Libre'], datasets: [nac, usd] },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '38%',
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (c) => ` ${c.dataset.label} ${c.label.toLowerCase()}: ${c.datasetIndex ? formatUSD(c.raw) : formatCLP(c.raw)}` } }
+          }
+        }
+      });
+    }
+
     function renderCardAnalysis() {
       const grid = document.getElementById('gridCardDoughnuts');
       if (!grid) return;
@@ -610,7 +648,7 @@ let currentCardAnalysisFilter = 'all';
             </div>
 
             <!-- Fila de 3 Métricas Dinámicas Según Tipo de Tarjeta -->
-            <div style="display:flex; gap:0.4rem; margin-top:0.85rem;">
+            <div style="display:${bci ? 'none' : 'flex'}; gap:0.4rem; margin-top:0.85rem;">
               ${isCreditCard ? `
                 <div class="card-metric-pill">
                   <div class="card-metric-label">Cupo Total</div>
@@ -670,10 +708,16 @@ let currentCardAnalysisFilter = 'all';
               `}
             </div>
 
+            ${bci ? `
+            <!-- Tarjeta BCI: anillo exterior = cupo en pesos, anillo interior = cupo en dólares -->
+            <div class="bci-anillos">
+              <div class="bci-anillos-dona"><canvas id="${canvasId}"></canvas></div>
+              ${leyendaAnillosBci(bci)}
+            </div>` : `
             <!-- Barra de Progreso de Consumo de la Tarjeta -->
             <div style="margin-top:0.75rem;">
               <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin-bottom:0.25rem;">
-                <span>${bci ? 'Cupo nacional: ' : 'Consumo: '}<strong>${pctUsed}%</strong> ${bci ? 'usado' : 'de fondos'} ${remanente > 0 && !isCreditCard && !isSavingsCard ? `(${formatCLP(totalSpent)} / ${formatCLP(totalFondos)})` : ''}</span>
+                <span>Consumo: <strong>${pctUsed}%</strong> de fondos ${remanente > 0 && !isCreditCard && !isSavingsCard ? `(${formatCLP(totalSpent)} / ${formatCLP(totalFondos)})` : ''}</span>
                 <span style="color:${isOverspent ? 'var(--monto-mal)' : 'var(--monto-ok)'}; font-weight:700;">
                   ${isOverspent ? '⚠️ Sobregiro' : '🟢 Dentro del margen'}
                 </span>
@@ -683,40 +727,10 @@ let currentCardAnalysisFilter = 'all';
               </div>
             </div>
 
-            ${bci ? (() => {
-              // Tarjeta BCI: el cupo internacional en dólares es aparte del nacional
-              const pctUsd = bci.cupoUsd > 0 ? Math.min(100, Math.round(bci.deudaUsd / bci.cupoUsd * 100)) : 0;
-              const excedido = bci.deudaUsd > bci.cupoUsd;
-              return `<div class="bci-usd">
-                  <div class="bci-usd-titulo">💵 Cupo internacional (dólares)</div>
-                  <div style="display:flex; gap:0.4rem;">
-                    <div class="card-metric-pill">
-                      <div class="card-metric-label">Cupo Total</div>
-                      <div class="card-metric-val" style="color:#38BDF8;">${formatUSD(bci.cupoUsd)}</div>
-                    </div>
-                    <div class="card-metric-pill">
-                      <div class="card-metric-label">Deuda Actual</div>
-                      <div class="card-metric-val" style="color:#F43F5E;">${formatUSD(bci.deudaUsd)}</div>
-                    </div>
-                    <div class="card-metric-pill">
-                      <div class="card-metric-label">Cupo Disponible</div>
-                      <div class="card-metric-val" style="color:${excedido ? 'var(--monto-mal)' : 'var(--monto-ok)'};">${formatUSD(bci.libreUsd)}</div>
-                    </div>
-                  </div>
-                  <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin:0.5rem 0 0.25rem;">
-                    <span>Cupo en dólares: <strong>${pctUsd}%</strong> usado (${formatUSD(bci.deudaUsd)} de ${formatUSD(bci.cupoUsd)})</span>
-                    <span style="color:${excedido ? 'var(--monto-mal)' : 'var(--monto-ok)'}; font-weight:700;">${excedido ? '⚠️ Sobre el cupo' : '🟢 Dentro del cupo'}</span>
-                  </div>
-                  <div style="background:rgba(255,255,255,0.08); border-radius:999px; height:6px; overflow:hidden;">
-                    <div style="background:${excedido ? 'linear-gradient(90deg, #F59E0B, #F43F5E)' : `linear-gradient(90deg, ${cfg.color}, #10B981)`}; height:100%; width:${pctUsd}%;"></div>
-                  </div>
-                </div>`;
-            })() : ''}
-
             <!-- Gráfico de Dona de Categorías de Esta Tarjeta -->
             <div style="position:relative; height:180px; display:flex; align-items:center; justify-content:center; margin-top:0.85rem;">
               <canvas id="${canvasId}"></canvas>
-            </div>
+            </div>`}
           </div>
 
           <!-- Desglose de Categorías Gastadas -->
@@ -770,7 +784,7 @@ let currentCardAnalysisFilter = 'all';
                 return `
                   <div style="display:flex; justify-content:space-between; align-items:center;">
                     <div style="display:flex; align-items:center; gap:0.35rem;">
-                      <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${palette[i % palette.length]};"></span>
+                      <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${bci ? 'var(--text-muted)' : palette[i % palette.length]};"></span>
                       <span style="color:var(--text-main); font-weight:600;">${escapeHtml(cat)}</span>
                     </div>
                     <div>
@@ -796,6 +810,7 @@ let currentCardAnalysisFilter = 'all';
             }
           }
 
+          if (bci) { dibujarAnillosBci(ctx, bci, cfg.key); return; }
           const etiqueta = (c) => {
             if (totalSpent === 0) return ' Fondos 100% intactos';
             const pct = totalSpent > 0 ? ((c.raw / totalSpent) * 100).toFixed(1) : 0;
