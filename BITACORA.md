@@ -193,6 +193,9 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-15] — Anillo de dólares delgado y separado (v107)
+- En la tarjeta BCI el anillo interior (dólares) es más delgado y queda separado del exterior (pesos) por un hueco transparente.
+
 ### [2026-12-15] — Tarjeta BCI en Análisis con dos anillos (v106)
 - La dona de la tarjeta BCI ya no muestra categorías: el anillo exterior es el cupo en pesos y el interior el cupo en dólares (usado en color, libre en gris; rojo si se pasa del cupo).
 - Las 6 pastillas y las 2 barras se reemplazan por una leyenda corta al lado del gráfico: lo libre y "usaste X de Y (Z%)" por cupo. El desglose por categoría sigue abajo, con puntos neutros.

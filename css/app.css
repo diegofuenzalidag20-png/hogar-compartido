@@ -2228,7 +2228,7 @@ html.cargando main { opacity: 0; }
 #quickUsdGroup[hidden], #editExpUsdGroup[hidden] { display: none; }
 .campo-ayuda { display: block; margin-top: 0.25rem; color: var(--text-muted); font-size: 0.72rem; }
 .bci-anillos { display: flex; align-items: center; gap: 0.9rem; margin-top: 0.85rem; }
-.bci-anillos-dona { position: relative; flex: none; width: 116px; height: 116px; }
+.bci-anillos-dona { position: relative; flex: none; width: 124px; height: 124px; }
 .bci-anillos-leyenda { display: flex; flex-direction: column; gap: 0.65rem; min-width: 0; color: var(--text-muted); font-size: 0.72rem; }
 .bci-anillo-nombre { display: flex; align-items: center; gap: 0.35rem; color: var(--text-main); font-weight: 700; font-size: 0.76rem; }
 .bci-anillo-nombre span { flex: none; width: 9px; height: 9px; border-radius: 50%; }

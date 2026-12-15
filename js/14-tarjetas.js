@@ -519,16 +519,18 @@ let currentCardAnalysisFilter = 'all';
     }
     function dibujarAnillosBci(ctx, e, key) {
       Chart.getChart(ctx.canvas)?.destroy();
-      const nac = { label: 'Pesos', ...anilloBci(e.deudaNac, e.cupoNac, ANILLO_NAC) };
-      const usd = { label: 'Dólares', ...anilloBci(e.deudaUsd, e.cupoUsd, ANILLO_USD) };
+      // weight = grosor relativo: anillo exterior grueso, un hueco transparente y el interior delgado
+      const nac = { label: 'Pesos', weight: 3, ...anilloBci(e.deudaNac, e.cupoNac, ANILLO_NAC) };
+      const hueco = { label: '', weight: 0.9, data: [1], backgroundColor: ['transparent'], borderWidth: 0, hoverBackgroundColor: ['transparent'] };
+      const usd = { label: 'Dólares', weight: 1.2, ...anilloBci(e.deudaUsd, e.cupoUsd, ANILLO_USD) };
       cardDoughnutCharts[key] = new Chart(ctx, {
         type: 'doughnut',
-        data: { labels: ['Usado', 'Libre'], datasets: [nac, usd] },
+        data: { labels: ['Usado', 'Libre'], datasets: [nac, hueco, usd] },
         options: {
-          responsive: true, maintainAspectRatio: false, cutout: '38%',
+          responsive: true, maintainAspectRatio: false, cutout: '52%',
           plugins: {
             legend: { display: false },
-            tooltip: { callbacks: { label: (c) => ` ${c.dataset.label} ${c.label.toLowerCase()}: ${c.datasetIndex ? formatUSD(c.raw) : formatCLP(c.raw)}` } }
+            tooltip: { filter: (c) => !!c.dataset.label, callbacks: { label: (c) => ` ${c.dataset.label} ${c.label.toLowerCase()}: ${c.dataset.label === 'Dólares' ? formatUSD(c.raw) : formatCLP(c.raw)}` } }
           }
         }
       });
