@@ -417,9 +417,9 @@
       (el.closest('.form-group') || el.parentNode).querySelector('.campo-error')?.remove();
     }
 
-    // Compra con el cupo internacional de la tarjeta BCI: se anota en dólares y los pesos se calculan con el dólar de la tarjeta
+    // Tarjeta BCI: si la compra fue en dólares se anota el monto en US$ (usa el cupo internacional) y los pesos se calculan con el dólar de la tarjeta
     function mostrarCampoUsd(prefijo) {
-      const intl = esBciInternacional(document.getElementById(`${prefijo}Account`)?.value);
+      const intl = esTarjetaBci(document.getElementById(`${prefijo}Account`)?.value);
       const grupo = document.getElementById(`${prefijo}UsdGroup`);
       if (grupo) grupo.hidden = !intl;
       if (!intl && document.getElementById(`${prefijo}Usd`)) document.getElementById(`${prefijo}Usd`).value = '';
@@ -529,7 +529,7 @@
         auditBefore: auditBefore
       };
       if (lugar) newExp.lugar = lugar;
-      const usd = esBciInternacional(account) ? leerDecimal('quickUsd', 0) : 0;
+      const usd = esTarjetaBci(account) ? leerDecimal('quickUsd', 0) : 0;
       if (usd > 0) newExp.usd = usd;
       recordarMedioDePago(payer, account);
       expenses.unshift(newExp);

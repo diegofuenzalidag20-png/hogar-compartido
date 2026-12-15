@@ -105,17 +105,16 @@ let currentCardAnalysisFilter = 'all';
     }
 
     // TARJETA BCI: además del cupo nacional en pesos tiene un cupo internacional en dólares (US$100).
-    // Las compras en dólares solo usan el cupo internacional; en el presupuesto cuentan en pesos al dólar de la tarjeta.
+    // Es la misma cuenta: una compra con monto en dólares (usd) usa el cupo internacional; sin él, el nacional. En el presupuesto cuenta en pesos.
     const DOLAR_INICIAL = 950;
     function leerDecimal(id, fallback) {
       const v = parseFloat(String(document.getElementById(id)?.value ?? '').replace(',', '.'));
       return Number.isNaN(v) ? fallback : v;
     }
-    const esBciInternacional = (cuenta) => normalizeAccountKey(cuenta) === 'tcBciDiego' && /internacional|us\$|usd|d[oó]lar/i.test(cuenta || '');
+    const esTarjetaBci = (cuenta) => normalizeAccountKey(cuenta) === 'tcBciDiego';
     function dolarBci(c = userProfile.tcBciConfig || {}) {
       return Number(c.dolar) || DOLAR_INICIAL;
     }
-    const usdDeGasto = (g) => Number(g.usd) || (Number(g.amount) || 0) / dolarBci();
     // Lo que sale de la cuenta principal para pagar la tarjeta este mes: pesos más los dólares pagados, en pesos
     function pagoBciMes(c = userProfile.tcBciConfig || {}) {
       return (c.pagoMes || 0) + Math.round((c.pagoUsd || 0) * dolarBci(c));
@@ -123,9 +122,9 @@ let currentCardAnalysisFilter = 'all';
 
     function estadoBci(c = userProfile.tcBciConfig || {}) {
       const compras = expenses.filter(g => normalizeAccountKey(g.account) === 'tcBciDiego');
-      const enUsd = compras.filter(g => esBciInternacional(g.account));
+      const enUsd = compras.filter(g => Number(g.usd) > 0);
       const comprasNac = compras.filter(g => !enUsd.includes(g)).reduce((s, g) => s + (Number(g.amount) || 0), 0);
-      const comprasUsd = Math.round(enUsd.reduce((s, g) => s + usdDeGasto(g), 0) * 100) / 100;
+      const comprasUsd = Math.round(enUsd.reduce((s, g) => s + Number(g.usd), 0) * 100) / 100;
       const cupoNac = c.cupoTotal ?? 900000, cupoUsd = c.cupoUsd ?? 100;
       const deudaNac = Math.max(0, (c.deudaPrevia || 0) + comprasNac - (c.pagoMes || 0));
       const deudaUsd = Math.max(0, Math.round(((c.deudaPreviaUsd || 0) + comprasUsd - (c.pagoUsd || 0)) * 100) / 100);

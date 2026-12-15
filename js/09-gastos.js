@@ -296,7 +296,7 @@
         account: account,
         lugar: lugar
       };
-      const usd = esBciInternacional(account) ? leerDecimal('editExpUsd', 0) : 0;
+      const usd = esTarjetaBci(account) ? leerDecimal('editExpUsd', 0) : 0;
       if (usd > 0) expenses[idx].usd = usd; else delete expenses[idx].usd;
       if (!lugar) delete expenses[idx].lugar;
       if (boletaEditada) {

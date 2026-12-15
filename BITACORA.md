@@ -193,6 +193,9 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-14] — Tarjeta BCI en una sola opción (v104)
+- Se quitó "BCI · Tarjeta de crédito en dólares". Ahora es una sola cuenta con el campo "¿En dólares?": con monto en US$ (`usd`) la compra usa el cupo internacional; vacío, el nacional.
+
 ### [2026-12-14] — Cupo internacional en dólares de la tarjeta BCI (v103)
 - La tarjeta BCI tiene dos cupos: $900.000 nacional y US$100 internacional (`estadoBci`). Las compras con "BCI · Tarjeta de crédito en dólares" solo usan el internacional.
 - Al elegir esa cuenta, registro y editor piden el monto en US$ (`usd` en el gasto) y calculan los pesos con el valor del dólar de la tarjeta, editable en Cuentas.
