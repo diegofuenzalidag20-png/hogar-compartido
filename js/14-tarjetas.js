@@ -880,10 +880,33 @@ let currentCardAnalysisFilter = 'all';
       { k: 'hipo', nombre: 'Hipotecario', icono: '🏦', color: '#F43F5E' },
       { k: 'total', nombre: 'Total del mes', icono: '💰', color: '#34D399' }
     ];
+    // Vista de Diego: sus gastos del día a día (solo lo que él pagó), comparados con el mes anterior
+    const HIST_CUENTAS_DIEGO = [
+      { k: 'd_total', nombre: 'Total de mis gastos', icono: '💰', color: '#34D399' },
+      { k: 'd_pasajes', nombre: 'Pasajes bus', icono: '🚌', color: '#3B82F6' },
+      { k: 'd_traslados', nombre: 'Uber / Metro', icono: '🚗', color: '#06B6D4' },
+      { k: 'd_turno', nombre: 'Snacks turno', icono: '🥪', color: '#F59E0B' },
+      { k: 'd_combustible', nombre: 'Combustible', icono: '⛽', color: '#F97316' },
+      { k: 'd_arriendo', nombre: 'Arriendo Huasco', icono: '🏠', color: '#A855F7' },
+      { k: 'd_servHuasco', nombre: 'Serv. Huasco', icono: '💡', color: '#EAB308' },
+      { k: 'd_entel', nombre: 'Planes Entel', icono: '📱', color: '#10B981' },
+      { k: 'd_internet', nombre: 'Internet', icono: '🌐', color: '#14B8A6' },
+      { k: 'd_streaming', nombre: 'Streaming', icono: '📺', color: '#EC4899' },
+      { k: 'd_suscripciones', nombre: 'Suscripciones', icono: '🔁', color: '#8B5CF6' },
+      { k: 'd_salidas', nombre: 'Comida fuera', icono: '🍽️', color: '#F43F5E' },
+      { k: 'd_remedios', nombre: 'Remedios', icono: '💊', color: '#64748B' }
+    ];
+    const HIST_GRUPOS = {
+      casa: { nombre: '🏠 Cuentas de la casa', cuentas: HIST_CUENTAS, desc: 'Elige una cuenta para ver cómo ha cambiado mes a mes.' },
+      diego: { nombre: '🔵 Gastos de Diego', cuentas: HIST_CUENTAS_DIEGO, desc: 'Lo que pagó Diego, comparado con el mes anterior. Hay detalle desde octubre 2026.' }
+    };
     const HIST_MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    const histEstado = { cuenta: 'luz', vista: 'tiempo', rango: 12 };
+    const histEstado = { cuenta: 'luz', vista: 'tiempo', rango: 12, grupo: null };
 
     function setHistorico(cambio) {
+      // Elegir una cuenta de la otra vista cambia de vista; al cambiar de grupo se abre su primera cuenta
+      if (cambio.cuenta && !cambio.grupo) cambio = { grupo: HIST_CUENTAS_DIEGO.some(c => c.k === cambio.cuenta) ? 'diego' : 'casa', ...cambio };
+      if (cambio.grupo && cambio.grupo !== histEstado.grupo && !cambio.cuenta) cambio = { cuenta: HIST_GRUPOS[cambio.grupo].cuentas[0].k, vista: 'tiempo', ...cambio };
       Object.assign(histEstado, cambio);
       renderHistoricoPanel();
     }
@@ -899,10 +922,27 @@ let currentCardAnalysisFilter = 'all';
       const ultimo = validos[validos.length - 1];
       const [mes, anio] = ultimo.code.split('-');
       const anterior = validos.find(m => m.code === `${mes}-${String(Number(anio) - 1).padStart(2, '0')}`) || null;
-      return { promedio: Math.round(cerrados.reduce((s, m) => s + m[k], 0) / cerrados.length), minimo: orden[0], maximo: orden[orden.length - 1], ultimo, anterior };
+      // Mes cerrado justo antes del último (para comparar mes a mes)
+      const previo = validos.length > 1 ? validos[validos.length - 2] : null;
+      return { promedio: Math.round(cerrados.reduce((s, m) => s + m[k], 0) / cerrados.length), minimo: orden[0], maximo: orden[orden.length - 1], ultimo, anterior, previo };
+    }
+
+    // Gastos de Diego: contra el mes anterior. El mes en curso se va sumando, así que muestra cuánto lleva
+    function comparacionMesHist(r, k) {
+      const p = r.previo;
+      if (!p) return '';
+      if (r.ultimo.enCurso) {
+        if (r.ultimo[k] === p[k]) return `<span class="hist-igual">Igual que ${escapeHtml(p.code)}</span>`;
+        if (r.ultimo[k] > p[k]) return `<span class="hist-sube">▲ Ya superaste ${escapeHtml(p.code)} (${formatCLP(p[k])})</span>`;
+        return `<span class="hist-igual">Llevas ${Math.round(r.ultimo[k] / p[k] * 100)}% de ${escapeHtml(p.code)} (${formatCLP(p[k])})</span>`;
+      }
+      const pct = Math.round(((r.ultimo[k] - p[k]) / p[k]) * 100);
+      if (pct === 0) return `<span class="hist-igual">Igual que ${escapeHtml(p.code)}</span>`;
+      return `<span class="${pct > 0 ? 'hist-sube' : 'hist-baja'}">${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}% ${pct > 0 ? 'más' : 'menos'} que ${escapeHtml(p.code)}</span>`;
     }
 
     function comparacionHist(r, k) {
+      if (k.startsWith('d_')) return comparacionMesHist(r, k);
       // Estos se van sumando durante el mes: compararlos a medias diría que bajaron
       if (r.ultimo.enCurso && ['michis', 'total'].includes(k)) return '<span class="hist-igual">Mes en curso: aún puede subir</span>';
       if (!r.anterior) return '';
@@ -917,22 +957,32 @@ let currentCardAnalysisFilter = 'all';
       const cerrados = getConsolidatedHistoricalMonths();
       const enCurso = mesEnCursoHist();
       const todos = cerrados.some(m => m.code === enCurso.code) ? cerrados : [...cerrados, enCurso];
-      const cuenta = HIST_CUENTAS.find(c => c.k === histEstado.cuenta);
+      // Cada teléfono abre la vista de su dueño; los dos pueden cambiarla
+      if (!histEstado.grupo) histEstado.grupo = localStorage.getItem('yo_soy_telefono') === 'Diego' ? 'diego' : 'casa';
+      if (histEstado.grupo === 'diego' && !HIST_CUENTAS_DIEGO.some(c => c.k === histEstado.cuenta)) histEstado.cuenta = HIST_CUENTAS_DIEGO[0].k;
+      const grupo = HIST_GRUPOS[histEstado.grupo];
+      const deDiego = histEstado.grupo === 'diego';
+      const cuenta = grupo.cuentas.find(c => c.k === histEstado.cuenta);
       const comparar = !cuenta;
       const clavesVista = comparar ? ['luz', 'gas', 'agua'] : [cuenta.k];
-      const meses = todos.filter(m => !m.enCurso || clavesVista.some(k => m[k] > 0));
-      const vista = comparar ? 'tiempo' : histEstado.vista;
+      // Los gastos de Diego solo existen en los meses con detalle: los meses sin él no son $0
+      const meses = deDiego ? todos.filter(m => m[cuenta.k] !== undefined) : todos.filter(m => !m.enCurso || clavesVista.some(k => m[k] > 0));
+      const vista = comparar || deDiego ? 'tiempo' : histEstado.vista;
 
       const boton = (activo, attrs, texto) => `<button type="button" class="hist-chip${activo ? ' activa' : ''}" aria-pressed="${activo}" ${attrs}>${texto}</button>`;
-      cont.innerHTML = HIST_CUENTAS.map(c => boton(c.k === histEstado.cuenta, `onclick="setHistorico({ cuenta: '${c.k}' })"`, `${c.icono} ${c.nombre}`)).join('')
-        + boton(comparar, `onclick="setHistorico({ cuenta: 'comparar' })"`, '📊 Comparar servicios');
+      document.getElementById('histGrupos').innerHTML = Object.entries(HIST_GRUPOS).map(([g, x]) => boton(g === histEstado.grupo, `onclick="setHistorico({ grupo: '${g}' })"`, x.nombre)).join('');
+      document.getElementById('histDesc').textContent = grupo.desc;
+      // En la vista de Diego se ocultan los rubros que todavía no tienen gastos
+      const conDatos = grupo.cuentas.filter(c => !deDiego || c.k === histEstado.cuenta || todos.some(m => m[c.k] > 0));
+      cont.innerHTML = conDatos.map(c => boton(c.k === histEstado.cuenta, `onclick="setHistorico({ cuenta: '${c.k}' })"`, `${c.icono} ${c.nombre}`)).join('')
+        + (deDiego ? '' : boton(comparar, `onclick="setHistorico({ cuenta: 'comparar' })"`, '📊 Comparar servicios'));
       document.getElementById('histVistas').innerHTML = boton(vista === 'tiempo', `onclick="setHistorico({ vista: 'tiempo' })"`, 'En el tiempo')
-        + boton(vista === 'anios', `${comparar ? 'disabled' : ''} onclick="setHistorico({ vista: 'anios' })"`, 'Por año');
+        + (deDiego ? '' : boton(vista === 'anios', `${comparar ? 'disabled' : ''} onclick="setHistorico({ vista: 'anios' })"`, 'Por año'));
       document.getElementById('histRangos').innerHTML = vista === 'anios' ? '' : boton(histEstado.rango === 12, `onclick="setHistorico({ rango: 12 })"`, '12 meses') + boton(histEstado.rango === 0, `onclick="setHistorico({ rango: 0 })"`, 'Todo');
 
       const destacado = document.getElementById('histDestacado');
       const r = cuenta ? resumenCuentaHist(meses, cuenta.k) : null;
-      destacado.innerHTML = !r ? '<p class="hist-nota">Luz, Gas y Agua juntas, para comparar su temporada alta y baja.</p>' : `
+      destacado.innerHTML = !r ? `<p class="hist-nota">${comparar ? 'Luz, Gas y Agua juntas, para comparar su temporada alta y baja.' : 'Todavía no hay un mes cerrado con este gasto para comparar.'}</p>` : `
         <div class="hist-principal"><small>${escapeHtml(r.ultimo.code)}${r.ultimo.enCurso ? ' · en curso' : ''}</small><strong>${formatCLP(r.ultimo[cuenta.k])}</strong>${comparacionHist(r, cuenta.k)}</div>
         <div class="hist-datos">
           <div><small>Promedio</small><strong>${formatCLP(r.promedio)}</strong></div>
@@ -940,7 +990,7 @@ let currentCardAnalysisFilter = 'all';
           <div><small>Mínimo · <span style="white-space:nowrap">${escapeHtml(r.minimo.code)}</span></small><strong class="hist-baja">${formatCLP(r.minimo[cuenta.k])}</strong></div>
         </div>`;
 
-      document.getElementById('histResumen').innerHTML = HIST_CUENTAS.map(c => {
+      document.getElementById('histResumen').innerHTML = grupo.cuentas.map(c => {
         const x = resumenCuentaHist(todos, c.k);
         if (!x) return '';
         return `<button type="button" class="hist-fila${c.k === histEstado.cuenta ? ' activa' : ''}" onclick="setHistorico({ cuenta: '${c.k}' }); document.getElementById('histServicios').scrollIntoView({ block: 'center' });">

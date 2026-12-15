@@ -193,6 +193,10 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-15] — Historial: vista "Gastos de Diego" (v108)
+- El Historial tiene dos vistas: "Cuentas de la casa" (la de siempre, comparada con el mismo mes del año anterior) y "Gastos de Diego": total, pasajes, Uber/metro, snacks de turno, combustible, arriendo y servicios de Huasco, Entel, internet, streaming, suscripciones, comida fuera y remedios, solo con lo que pagó Diego.
+- Los gastos de Diego se comparan con el mes anterior; en el mes en curso dice "Llevas X% de Nov" o "Ya superaste Nov". Cada teléfono abre la vista de su dueño (según "Yo soy") y ambos pueden cambiarla. Hay detalle desde octubre 2026; los rubros sin gastos no se muestran.
+
 ### [2026-12-15] — Anillo de dólares delgado y separado (v107)
 - En la tarjeta BCI el anillo interior (dólares) es más delgado y queda separado del exterior (pesos) por un hueco transparente.
 

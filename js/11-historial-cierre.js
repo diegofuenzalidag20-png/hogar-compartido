@@ -127,6 +127,15 @@ function getMonthCode(monthLabel) {
       return r;
     }
 
+    // Los mismos rubros, pero solo con lo que pagó Diego: alimenta su vista del historial
+    function extrasDeDiego(gastos) {
+      const propios = gastos.filter(g => g.payer === 'Diego');
+      if (!propios.length) return {};
+      const r = Object.fromEntries(Object.entries(extrasDeGastos(propios)).map(([k, v]) => [`d_${k}`, v]));
+      r.d_total = propios.reduce((s, g) => s + (Number(g.amount) || 0), 0);
+      return r;
+    }
+
     function extractMonthlyBreakdown(monthRecord) {
       const items = monthRecord.items || [];
       const gastosDiarios = monthRecord.gastosDiarios || [];
@@ -195,7 +204,8 @@ function getMonthCode(monthLabel) {
         code: code || 'Oct-26',
         nombre: monthRecord.nombre || 'Octubre 2026',
         luz, agua, gas, claro, gc, michis, hipo, smart, super: superOtros, total,
-        ...extrasDeGastos(gastosDiarios)
+        ...extrasDeGastos(gastosDiarios),
+        ...extrasDeDiego(gastosDiarios)
       };
     }
 
