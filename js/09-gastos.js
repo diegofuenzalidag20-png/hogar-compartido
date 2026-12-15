@@ -374,27 +374,6 @@
       showToast(`↩️ Gasto "${gasto.desc || ''}" restaurado`);
     }
 
-    let toastTimer = null;
-
-    function showToast(msg = '¡Acción realizada con éxito!', action = null) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.toggle('has-action', !!action);
-      if (action) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'toast-action';
-        button.textContent = action.label;
-        // Un toque en el primer instante suele ser el segundo toque del botón "Registrar": se ignora
-        const aparecio = Date.now();
-        button.onclick = () => { if (Date.now() - aparecio < 700) return; t.classList.remove('show', 'has-action'); action.onClick(); };
-        t.appendChild(button);
-      }
-      t.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show', 'has-action'), action ? 6000 : 2500);
-    }
-
     function exportToCSV() {
       let csv = 'Fecha,Pagador,Categoria,Detalle,Cuenta,Monto\n';
       expenses.forEach(e => {

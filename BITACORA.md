@@ -193,6 +193,9 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-15] — showToast pasa a la base (v109)
+- `showToast` (y su `toastTimer`) se mueve de `js/09-gastos.js` a `js/01-base.js`, junto a `formatCLP`: la usan 13 de 16 módulos y `01-base.js` la llamaba antes de que `09-gastos.js` se cargara. Sin cambios visibles.
+
 ### [2026-12-15] — Historial: vista "Gastos de Diego" (v108)
 - El Historial tiene dos vistas: "Cuentas de la casa" (la de siempre, comparada con el mismo mes del año anterior) y "Gastos de Diego": total, pasajes, Uber/metro, snacks de turno, combustible, arriendo y servicios de Huasco, Entel, internet, streaming, suscripciones, comida fuera y remedios, solo con lo que pagó Diego.
 - Los gastos de Diego se comparan con el mes anterior; en el mes en curso dice "Llevas X% de Nov" o "Ya superaste Nov". Cada teléfono abre la vista de su dueño (según "Yo soy") y ambos pueden cambiarla. Hay detalle desde octubre 2026; los rubros sin gastos no se muestran.

@@ -184,6 +184,28 @@
       return (valor < 0 ? '-$' : '$') + Math.abs(valor).toLocaleString('es-CL');
     };
 
+    // Aviso breve al pie de la pantalla; lo usan casi todos los módulos, por eso vive en la base
+    let toastTimer = null;
+
+    function showToast(msg = '¡Acción realizada con éxito!', action = null) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.toggle('has-action', !!action);
+      if (action) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'toast-action';
+        button.textContent = action.label;
+        // Un toque en el primer instante suele ser el segundo toque del botón "Registrar": se ignora
+        const aparecio = Date.now();
+        button.onclick = () => { if (Date.now() - aparecio < 700) return; t.classList.remove('show', 'has-action'); action.onClick(); };
+        t.appendChild(button);
+      }
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show', 'has-action'), action ? 6000 : 2500);
+    }
+
     // Tab Navigation
     function switchTab(tabId, btn) {
       if (typeof closeAllGlassSelects === 'function') closeAllGlassSelects();
