@@ -193,6 +193,10 @@ sequenceDiagram
 
 > Esta sección es un registro acumulativo. **Cada intervención del agente de IA debe agregar una nueva entrada al inicio de esta lista.**
 
+### [2026-12-15] — Cupo en dólares en Análisis; categorías Combustible y Suscripciones (v105)
+- El cuadro de la tarjeta BCI en Análisis muestra el cupo internacional: cupo, deuda, disponible y barra de consumo en US$. La fila cerrada también muestra los dólares libres.
+- Nuevas categorías "⛽ Combustible" (grupo Huasco y traslados) y "🔁 Suscripciones (Claude, apps, membresías)" (Personales y suscripciones), con sus columnas en el historial. Nuevo ícono `i-fuel`.
+
 ### [2026-12-14] — Tarjeta BCI en una sola opción (v104)
 - Se quitó "BCI · Tarjeta de crédito en dólares". Ahora es una sola cuenta con el campo "¿En dólares?": con monto en US$ (`usd`) la compra usa el cupo internacional; vacío, el nacional.
 

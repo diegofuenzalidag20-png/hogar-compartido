@@ -624,10 +624,6 @@ let currentCardAnalysisFilter = 'all';
                   <div class="card-metric-label">Cupo Disponible</div>
                   <div class="card-metric-val" style="color:${cardIsOverspent ? 'var(--monto-mal)' : 'var(--monto-ok)'};">${formatCLP(cardCreditDisponible)}</div>
                 </div>
-                ${bci ? `<div class="card-metric-pill">
-                  <div class="card-metric-label">Cupo dólares</div>
-                  <div class="card-metric-val" style="color:${bci.deudaUsd > bci.cupoUsd ? 'var(--monto-mal)' : 'var(--monto-ok)'};">${formatUSD(bci.libreUsd)}</div>
-                </div>` : ''}
               ` : isSavingsCard ? `
                 <div class="card-metric-pill">
                   <div class="card-metric-label">Ahorro Previo</div>
@@ -677,7 +673,7 @@ let currentCardAnalysisFilter = 'all';
             <!-- Barra de Progreso de Consumo de la Tarjeta -->
             <div style="margin-top:0.75rem;">
               <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin-bottom:0.25rem;">
-                <span>Consumo: <strong>${pctUsed}%</strong> de fondos ${remanente > 0 && !isCreditCard && !isSavingsCard ? `(${formatCLP(totalSpent)} / ${formatCLP(totalFondos)})` : ''}</span>
+                <span>${bci ? 'Cupo nacional: ' : 'Consumo: '}<strong>${pctUsed}%</strong> ${bci ? 'usado' : 'de fondos'} ${remanente > 0 && !isCreditCard && !isSavingsCard ? `(${formatCLP(totalSpent)} / ${formatCLP(totalFondos)})` : ''}</span>
                 <span style="color:${isOverspent ? 'var(--monto-mal)' : 'var(--monto-ok)'}; font-weight:700;">
                   ${isOverspent ? '⚠️ Sobregiro' : '🟢 Dentro del margen'}
                 </span>
@@ -686,6 +682,36 @@ let currentCardAnalysisFilter = 'all';
                 <div style="background:${isOverspent ? 'linear-gradient(90deg, #F59E0B, #F43F5E)' : `linear-gradient(90deg, ${cfg.color}, #10B981)`}; height:100%; width:${Math.min(100, pctUsed)}%; transition:width 0.4s ease;"></div>
               </div>
             </div>
+
+            ${bci ? (() => {
+              // Tarjeta BCI: el cupo internacional en dólares es aparte del nacional
+              const pctUsd = bci.cupoUsd > 0 ? Math.min(100, Math.round(bci.deudaUsd / bci.cupoUsd * 100)) : 0;
+              const excedido = bci.deudaUsd > bci.cupoUsd;
+              return `<div class="bci-usd">
+                  <div class="bci-usd-titulo">💵 Cupo internacional (dólares)</div>
+                  <div style="display:flex; gap:0.4rem;">
+                    <div class="card-metric-pill">
+                      <div class="card-metric-label">Cupo Total</div>
+                      <div class="card-metric-val" style="color:#38BDF8;">${formatUSD(bci.cupoUsd)}</div>
+                    </div>
+                    <div class="card-metric-pill">
+                      <div class="card-metric-label">Deuda Actual</div>
+                      <div class="card-metric-val" style="color:#F43F5E;">${formatUSD(bci.deudaUsd)}</div>
+                    </div>
+                    <div class="card-metric-pill">
+                      <div class="card-metric-label">Cupo Disponible</div>
+                      <div class="card-metric-val" style="color:${excedido ? 'var(--monto-mal)' : 'var(--monto-ok)'};">${formatUSD(bci.libreUsd)}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin:0.5rem 0 0.25rem;">
+                    <span>Cupo en dólares: <strong>${pctUsd}%</strong> usado (${formatUSD(bci.deudaUsd)} de ${formatUSD(bci.cupoUsd)})</span>
+                    <span style="color:${excedido ? 'var(--monto-mal)' : 'var(--monto-ok)'}; font-weight:700;">${excedido ? '⚠️ Sobre el cupo' : '🟢 Dentro del cupo'}</span>
+                  </div>
+                  <div style="background:rgba(255,255,255,0.08); border-radius:999px; height:6px; overflow:hidden;">
+                    <div style="background:${excedido ? 'linear-gradient(90deg, #F59E0B, #F43F5E)' : `linear-gradient(90deg, ${cfg.color}, #10B981)`}; height:100%; width:${pctUsd}%;"></div>
+                  </div>
+                </div>`;
+            })() : ''}
 
             <!-- Gráfico de Dona de Categorías de Esta Tarjeta -->
             <div style="position:relative; height:180px; display:flex; align-items:center; justify-content:center; margin-top:0.85rem;">
@@ -711,7 +737,7 @@ let currentCardAnalysisFilter = 'all';
             <span class="cofre-nombre">${cfg.icon} ${cfg.name}</span>
             <strong class="cofre-monto" style="color:${remaining < 0 ? 'var(--monto-mal)' : 'var(--monto-ok)'};">${remaining < 0 ? '-' : ''}${formatCLP(Math.abs(remaining))}</strong>
             <span class="cofre-barra"><span style="width:${pctUsed}%; background:${remaining < 0 ? '#F43F5E' : cfg.color};"></span></span>
-            <span class="cofre-sub">${remaining < 0 ? '⚠️ Sobregiro' : isCreditCard ? 'Cupo disponible' : 'Disponible'} · ${pctUsed}% usado</span>
+            <span class="cofre-sub">${remaining < 0 ? '⚠️ Sobregiro' : isCreditCard ? 'Cupo disponible' : 'Disponible'} · ${pctUsed}% usado${bci ? ` · ${formatUSD(bci.libreUsd)} libres en dólares` : ''}</span>
           </button>
           <div class="card-detalle" id="detalle_${cfg.key}" style="display:${cofreAbierto ? 'block' : 'none'};">${detalleHtml}</div>`;
 

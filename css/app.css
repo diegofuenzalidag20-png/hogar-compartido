@@ -2227,3 +2227,4 @@ html.cargando main { opacity: 0; }
 /* Cupo internacional BCI (v103) */
 #quickUsdGroup[hidden], #editExpUsdGroup[hidden] { display: none; }
 .campo-ayuda { display: block; margin-top: 0.25rem; color: var(--text-muted); font-size: 0.72rem; }
+.bci-usd-titulo { margin: 0.85rem 0 0.35rem; color: var(--text-muted); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
